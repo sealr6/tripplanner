@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12343b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trips">
+<meta name="description" content="Road trip planner for groups: several stays, routes with hourly weather along the way, road events, nearby places, itinerary and shared lists.">
+<title>Road trip planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0c1d24);--card:light-dark(#fff,#132a33);--ink:light-dark(#10232b,#e8f1f3);--mute:light-dark(#4d626b,#9fb5bd);--line:light-dark(#d5e0e4,#24414c);--deep:#12343b;--snow:#f4f8fa;--red:light-dark(#c8323c,#ff6b6b);--onred:light-dark(#fff,#2a0d0f);--ctl:light-dark(#9fb2b9,#4f717d);--teal:light-dark(#1b6f7a,#7fd0d9);--g:light-dark(#1e8e3e,#5cd17d);--y:light-dark(#a87a00,#f2c94c);--r:light-dark(#c5162a,#ff6b6b);--gbg:light-dark(#e6f4ea,#0f2f1b);--ybg:light-dark(#fff7d6,#2e2706);--rbg:light-dark(#ffe3e5,#3a0d12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Josefin Sans",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:10px}
+h3{font-size:19px}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--deep);color:var(--snow);padding:max(12px,env(safe-area-inset-top)) max(4vw,14px) 18px}
+header .tbar{display:flex;gap:8px;justify-content:space-between;margin-bottom:14px}
+header .tbar button,header .tbar a{background:transparent;color:var(--snow);border:1px solid #4f7a84;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{color:#c9dde2;margin:6px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px}
+.facts div{font-size:14px;color:#c9dde2}
+.facts b{display:block;font:700 22px/1.1 "Josefin Sans",sans-serif;color:#fff}
+nav#tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav#tabs .scroll{display:flex;gap:4px;max-width:1100px;margin:0 auto;padding:6px max(4vw,14px);overflow-x:auto}
+nav#tabs a{display:flex;gap:6px;align-items:center;padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
+nav#tabs a[aria-current=page]{background:var(--bg);color:var(--red)}
+@media(max-width:760px){nav#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav#tabs .scroll{justify-content:space-around;padding:4px}nav#tabs a{flex-direction:column;gap:0;font-size:12px;padding:4px 10px}nav#tabs a span{font-size:20px;line-height:1.3}body{padding-bottom:78px}html{scroll-padding-top:12px}}
+select,button,input,textarea{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--ctl);background:var(--card);color:var(--ink)}
+select,button{min-height:44px;padding:0 12px}
+input,textarea{min-height:44px;padding:8px 10px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--teal)}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:var(--teal);color:var(--card);border-color:var(--teal)}
+button.danger{color:var(--r);border-color:var(--r)}
+.book{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:var(--onred);font-weight:600;text-decoration:none;border:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:flex-end}
+.fl{display:grid;gap:2px;font-size:13px;color:var(--mute);font-weight:600}
+.fl select,.fl input{color:var(--ink);font-weight:400}
+.card,.route{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.note,.src{font-size:13px;color:var(--mute)}
+.src{margin:4px 0 12px}
+.sumline{font-size:14px;color:var(--mute)}
+details.fold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:44px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";grid-column:2;grid-row:1/span 2;font-size:18px;color:var(--mute);transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold[open]>summary{margin-bottom:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.links{display:flex;flex-wrap:wrap;gap:0 16px}
+.links a{display:inline-flex;align-items:center;min-height:40px;font-weight:600;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.sev{background:var(--rbg);border-color:var(--r);color:var(--r)}
+.tag.cau{background:var(--ybg);border-color:var(--y);color:var(--y)}
+.tag.low{color:var(--mute)}
+.al{border-radius:8px;padding:10px 14px;margin:8px 0;font-size:15px;border-left:5px solid var(--y);background:var(--ybg)}
+.al.sev{border-left-color:var(--r);background:var(--rbg)}
+.al.low{border-left-color:var(--line);background:var(--card)}
+.al b{display:block}
+.empty{text-align:center;padding:30px 10px}
+/* stays & days */
+.stay{border-left:5px solid var(--red)}
+.stay h3{margin-bottom:2px}
+.stay p{margin:2px 0;font-size:15px;color:var(--mute)}
+.day .d{font-size:14px;color:var(--red);font-weight:600}
+.day ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.day li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px;font-size:15px}
+.day li>span{color:var(--mute);font-variant-numeric:tabular-nums}
+.day .act{display:inline-flex;gap:10px;margin-left:6px}
+.day .act button{min-height:32px;padding:0 8px;font-size:13px}
+.wxline{font-size:14px;color:var(--mute);margin:0 0 10px}
+.addrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.addrow.two{grid-template-columns:minmax(0,1fr) auto}
+.addrow input[type=time]{width:7.5em}
+/* lists */
+.colist{list-style:none;padding:0;margin:6px 0}
+.colist li{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.colist label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer;font-size:15px}
+.colist input{margin-top:2px;flex:none}
+.colist label.done span{opacity:.5;text-decoration:line-through}
+.x{min-height:40px;min-width:40px;border:0;background:none;color:var(--mute);font-size:20px;padding:0}
+.lhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.btns.small button{min-height:36px;font-size:14px}
+/* drives */
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.rc{background:var(--card);border:1px solid var(--line);border-left:7px solid var(--g);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.rc.yellow{border-left-color:var(--y)}.rc.red{border-left-color:var(--r)}
+.rc.sel{outline:3px solid var(--teal);outline-offset:-1px}
+.rc h3{font-size:17px}
+.rc .big{font:700 20px/1.2 "Josefin Sans",sans-serif}
+.rc p{margin:0;font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;color:#fff;background:var(--g)}
+.badge.yellow{background:#c99700;color:#1a1300}.badge.red{background:#c5162a}
+.best{border:2px solid var(--teal)}
+.best .big{font:700 22px/1.25 "Josefin Sans",sans-serif;margin:4px 0}
+.map{height:min(52vh,420px);border-radius:12px;border:1px solid var(--line);margin-bottom:14px;background:var(--card)}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:5.3em minmax(0,1fr);gap:0 12px}
+.tl .tm{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;padding-top:1px;font-weight:600}
+.tl .tm small{display:block;font-weight:400;color:var(--mute)}
+.tl .b{position:relative;padding:0 0 14px 18px;border-left:3px solid var(--line)}
+.tl li:last-child .b{border-left-color:transparent}
+.tl .b::before{content:"";position:absolute;left:-9px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--g)}
+.tl li.cau .b::before{border-color:var(--y);background:var(--y)}
+.tl li.sev .b::before{border-color:var(--r);background:var(--r)}
+.tl li.ev .b::before{border-radius:3px;border-color:var(--y)}
+.tl li.ev.sev .b::before{border-color:var(--r)}
+.tl li.passed{opacity:.45}
+.tl b{display:block}
+.tl p{margin:1px 0 0;font-size:14px}
+.deptab{width:100%;border-collapse:collapse;font-size:14px}
+.deptab th,.deptab td{padding:6px 6px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+.deptab tr.cur td{background:light-dark(#e6f2f4,#16343d)}
+.deptab button{min-height:34px;padding:0 10px;font-size:14px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--g);margin-right:5px;vertical-align:-1px}
+.dot.yellow{background:#e0a800}.dot.red{background:#c5162a}
+.tblwrap{overflow-x:auto}
+.stopgrp{border-top:1px solid var(--line);padding:8px 0}
+.stopgrp b{display:block;font-size:15px}
+.stopgrp a{display:inline-flex;align-items:center;min-height:36px;margin-right:12px;font-size:14px}
+/* places */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.pl h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.pl p{margin:0;font-size:14px;color:var(--mute)}
+.star{min-height:36px;min-width:40px;padding:0;font-size:18px;border:0;background:none;color:var(--y)}
+/* setup */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pp{display:grid;gap:6px;margin:10px 0}
+.pp .lbl{font-size:13px;color:var(--mute);font-weight:600}
+.ppcur{background:var(--bg);border-radius:8px;padding:8px 10px}
+.ppcur b{display:block}.ppcur span{font-size:14px;color:var(--mute)}
+.pprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ppres{display:grid;gap:6px}
+.ppres button{text-align:left;font-weight:400;padding:8px 12px;height:auto}
+.ppres button b{display:block}
+.err{color:var(--r);font-weight:600}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px;width:min(520px,94vw)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:6px 0 10px}
+.tripbtn{display:block;width:100%;text-align:left;margin-bottom:8px;height:auto;padding:8px 12px}
+.tripbtn small{display:block;font-weight:400;color:var(--mute)}
+.livebox{border:2px solid #1a73e8}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+  <div class="tbar"><button id="tripBtn" type="button" aria-haspopup="dialog">☰ Trips</button><a href="#trip">✎ Edit trip</a></div>
+  <h1 id="tName">Road trip</h1>
+  <p id="tSub"></p>
+  <div class="facts" id="tFacts"></div>
+</div></header>
+<nav id="tabs" aria-label="Sections"><div class="scroll">
+  <a href="#plan" data-tab="plan"><span aria-hidden="true">🗓</span>Plan</a>
+  <a href="#drives" data-tab="drives"><span aria-hidden="true">🚗</span>Drives</a>
+  <a href="#places" data-tab="places"><span aria-hidden="true">📍</span>Places</a>
+  <a href="#lists" data-tab="lists"><span aria-hidden="true">✓</span>Lists</a>
+</div></nav>
+<main>
+<section id="plan" class="band"><div class="wrap" id="planBody"></div></section>
+
+<section id="drives" class="band" hidden><div class="wrap">
+  <h2>Drives</h2>
+  <div id="dEmpty"></div>
+  <div id="dMain">
+    <div class="ctl">
+      <label class="fl">Drive<select id="dSel"></select></label>
+      <label class="fl">Leave at<select id="depSel"></select></label>
+      <button type="button" id="dRefresh">↻ Refresh</button>
+      <button type="button" id="whereBtn">📍 Where am I?</button>
+    </div>
+    <p class="src" id="dStatus"></p>
+    <div id="liveBox"></div>
+    <div id="bestBox"></div>
+    <div id="alertBox"></div>
+    <div id="routeCards" class="rcards"></div>
+    <div id="map" class="map" role="img" aria-label="Map of the route options"></div>
+    <div class="route"><h3 id="tlHead">Along the route</h3><p class="note" id="tlNote"></p><ol class="tl" id="timeline"></ol></div>
+    <details class="route fold" id="depFold"><summary><h3>Compare departure times</h3><span class="sumline">Arrival and conditions for each hour you could leave</span></summary><div id="depBody"></div></details>
+    <details class="route fold" id="stopsFold"><summary><h3>Stops along the way</h3><span class="sumline">Gas, coffee, food, washrooms</span></summary><div id="stopsBody"></div></details>
+    <details class="route fold" id="viaFold"><summary><h3>Add a route through a town</h3><span class="sumline">For a road the router doesn't suggest</span></summary><div id="viaBody"></div></details>
+  </div>
+</div></section>
+
+<section id="places" class="band" hidden><div class="wrap">
+  <h2>Places</h2>
+  <div class="ctl">
+    <label class="fl">Near<select id="pNear"></select></label>
+    <label class="fl">Within<select id="pRad"><option value="3000">3 km</option><option value="10000" selected>10 km</option><option value="25000">25 km</option></select></label>
+    <button type="button" id="pLoad">↻ Reload</button>
+  </div>
+  <div class="chips" id="pCats" role="group" aria-label="Category"></div>
+  <div class="ctl"><label class="fl" style="flex:1 1 200px">Search<input id="pQ" type="search" placeholder="Name, cuisine or type"></label><label class="fl">Type<select id="pSub"></select></label></div>
+  <p class="src" id="pStatus"></p>
+  <div id="pList" class="plist"></div>
+  <p class="btns" style="margin-top:12px"><button type="button" id="pMore" hidden>Show more</button></p>
+</div></section>
+
+<section id="lists" class="band" hidden><div class="wrap" id="listsBody"></div></section>
+<section id="trip" class="band" hidden><div class="wrap" id="tripBody"></div></section>
+</main>
+
+<dialog id="tripDlg" aria-labelledby="dlgH">
+  <h3 id="dlgH">Your trips</h3>
+  <div id="tripList"></div>
+  <div class="btns"><button type="button" data-act="newtrip">+ New trip</button><button type="button" data-act="duptrip">Duplicate this trip</button></div>
+  <h3>Share this trip</h3>
+  <p class="note">The link or file holds the whole trip: addresses, dates and lists. Send it only to your group. Opening it on another phone adds the trip there.</p>
+  <div class="btns"><button type="button" data-act="share">Share link</button><button type="button" data-act="export">Save as file</button><button type="button" data-act="import">Open a trip file</button></div>
+  <p class="note" id="shareOut"></p>
+  <div class="btns" style="margin-top:14px;justify-content:space-between"><button type="button" class="danger" data-act="deltrip">Delete this trip</button><button type="button" data-act="closedlg">Close</button></div>
+</dialog>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ================= basics ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const safeUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) return 'https://' + u; return ''; };
+const human = s => String(s || '').replace(/_/g, ' ').replace(/;/g, ', ');
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+/* dates are 'YYYY-MM-DD' strings; times 'HH:MM'; instants are epoch ms */
+const dU = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const dS = ms => new Date(ms).toISOString().slice(0, 10);
+const addD = (s, n) => dS(dU(s) + n * 864e5);
+const fmtD = (s, o) => new Date(dU(s)).toLocaleDateString('en-CA', Object.assign({weekday: 'short', month: 'short', day: 'numeric'}, o, {timeZone: 'UTC'}));
+const todayS = () => { const n = new Date(); return dS(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
+const hm = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const fmtM = min => { min = ((Math.round(min) % 1440) + 1440) % 1440; let h = Math.floor(min / 60); const m = min % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; };
+const fmtHM = t => fmtM(hm(t));
+const locMin = (ms, off) => { const d = new Date(ms + off * 1000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const locDay = (ms, off) => dS(ms + off * 1000);
+const fmtE = (ms, off, date) => { const s = fmtM(locMin(ms, off)); const ld = locDay(ms, off); return date && ld !== date ? s + ' (' + fmtD(ld, {weekday: 'short', month: undefined, day: undefined}) + ')' : s; };
+const durS = sec => { const m = Math.round(sec / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
+const devOff = date => -new Date(dU(date) + 12 * 3600e3).getTimezoneOffset() * 60;
+
+/* geometry */
+const hav = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const fd2 = (a, b, c, d) => { const x = (d - b) * 111.32 * Math.cos((a + c) * Math.PI / 360), y = (c - a) * 110.57; return x * x + y * y; };
+const nearestIdx = (r, lat, lon) => {
+  const g = r.g, st = g.length > 400 ? 5 : 1; let bi = 0, bd = 1e12;
+  for (let i = 0; i < g.length; i += st) { const v = fd2(lat, lon, g[i][0], g[i][1]); if (v < bd) { bd = v; bi = i; } }
+  if (st > 1) for (let i = Math.max(0, bi - st); i <= Math.min(g.length - 1, bi + st); i++) { const v = fd2(lat, lon, g[i][0], g[i][1]); if (v < bd) { bd = v; bi = i; } }
+  return [bi, Math.sqrt(bd)];
+};
+const kmMemo = new WeakMap();
+const kmOf = r => { let k = kmMemo.get(r); if (!k) { k = [0]; for (let i = 1; i < r.g.length; i++) k.push(k[i - 1] + hav(r.g[i - 1][0], r.g[i - 1][1], r.g[i][0], r.g[i][1])); kmMemo.set(r, k); } return k; };
+const bboxOf = rs => { const b = [180, 90, -180, -90]; rs.forEach(r => r.g.forEach(([la, lo]) => { if (lo < b[0]) b[0] = lo; if (la < b[1]) b[1] = la; if (lo > b[2]) b[2] = lo; if (la > b[3]) b[3] = la; })); return b; };
+const inter = (b, B) => !(b[2] < B[0] || b[0] > B[2] || b[3] < B[1] || b[1] > B[3]);
+const pip = (lon, lat, ring) => { let ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
+const inGeom = (g, lon, lat) => !!g && (g.type === 'Polygon' ? pip(lon, lat, g.coordinates[0]) : g.type === 'MultiPolygon' ? g.coordinates.some(p => pip(lon, lat, p[0])) : false);
+const coordsOf = g => !g ? [] : g.type === 'Point' ? [g.coordinates] : (g.type === 'LineString' || g.type === 'MultiPoint') ? g.coordinates : (g.type === 'MultiLineString' || g.type === 'Polygon') ? g.coordinates.flat() : [];
+const gmDir = (a, b, via) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=driving${via && via.length ? '&waypoints=' + via.map(v => v[0] + ',' + v[1]).join('%7C') : ''}`;
+const gmAt = (lat, lon) => `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
+/* network */
+const getJSON = async (url, ms = 20000, opt = {}) => {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, Object.assign({}, opt, {signal: ac.signal})); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? 'timed out' : (e.message || 'network error')); }
+  finally { clearTimeout(tm); }
+};
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const overpass = async q => { let err; for (const u of OVERPASS) { try { return await getJSON(u, 50000, {method: 'POST', body: new URLSearchParams({data: q})}); } catch (e) { err = e; } } throw err; };
+
+/* weather codes */
+const WMO = c => c == null ? ['', ''] : c === 0 ? ['☀️', 'Clear'] : c === 1 ? ['🌤', 'Mostly clear'] : c === 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫', 'Fog'] : c <= 55 ? ['🌦', 'Drizzle'] : c <= 57 ? ['🧊', 'Freezing drizzle'] : c <= 65 ? ['🌧', 'Rain'] : c <= 67 ? ['🧊', 'Freezing rain'] : c <= 77 ? ['🌨', 'Snow'] : c <= 82 ? ['🌦', 'Showers'] : c <= 86 ? ['🌨', 'Snow showers'] : ['⛈', 'Thunderstorm'];
+
+/* ================= trips ================= */
+const CO_GENERIC = outT => ['Dishes washed or in the dishwasher', 'Used towels where the host asks', 'Thermostat set to the host\'s away setting', 'All lights off', 'Windows and doors closed and locked', 'Garbage and recycling sorted as the host asks', 'Fridge emptied', 'Unit left tidy', 'Keys or lockbox returned', 'Out by ' + fmtHM(outT || '10:00')];
+const mkList = arr => arr.map(txt => ({id: uid(), txt, done: false}));
+const SEED = () => {
+  const lytton = {name: 'Lytton (Fraser Canyon, Hwy 1)', lat: 50.2316, lon: -121.5824}, lillooet = {name: 'Lillooet (Hwy 99)', lat: 50.6863, lon: -121.9364};
+  return {
+    id: 'sunpeaks-2026', name: 'Sun Peaks Christmas', people: 5, created: Date.now(),
+    home: {name: 'Vancouver', addr: 'Vancouver, British Columbia, Canada', lat: 49.2827, lon: -123.1207},
+    stays: [{id: 'woodhaven', name: 'Woodhaven #12', place: {name: 'Woodhaven', addr: '5035 Valley Drive, Sun Peaks, BC', lat: 50.8823, lon: -119.8651}, inD: '2026-12-24', inT: '16:00', outD: '2026-12-27', outT: '10:00', link: 'https://3peaksrentals.com', notes: '3 Peaks Rentals #488055',
+      checklist: mkList(['Dishes: run the dishwasher or wash by hand; put away if there\'s time', 'Towels: used ones in the bathtub or shower (no need to wash)', 'Sofa bed: used bedding on the sofa', 'Thermostat at 15°C (winter setting)', 'All lights off', 'Every window and door closed and locked', 'Garbage and recycling sorted, left INSIDE by the front entrance (wildlife)', 'Unit left in respectable shape', 'Out by 10:00 AM'])}],
+    dayTrips: [{id: 'bcwp', date: '2026-12-26', place: {name: 'BC Wildlife Park', addr: '9077 Dallas Drive, Kamloops, BC', lat: 50.6864, lon: -120.1447}}],
+    vias: {'home>woodhaven': [lytton, lillooet], 'woodhaven>home': [lytton, lillooet]},
+    items: {}, lists: [{id: uid(), name: 'Groceries', items: []}, {id: uid(), name: 'Packing', items: mkList(['Winter boots', 'Warm layers', 'Phone chargers', 'Chains or winter tires checked'])}],
+    saved: [], dep: {}, plan: {}
+  };
+};
+const blankTrip = () => ({id: uid(), name: '', people: 2, created: Date.now(), home: null, stays: [], dayTrips: [], vias: {}, items: {}, lists: [{id: uid(), name: 'Groceries', items: []}, {id: uid(), name: 'Packing', items: []}], saved: [], dep: {}, plan: {}});
+const fixTrip = t => { t.stays = Array.isArray(t.stays) ? t.stays : []; t.dayTrips = t.dayTrips || []; t.vias = t.vias || {}; t.items = t.items || {}; t.lists = t.lists || []; t.saved = t.saved || []; t.dep = t.dep || {}; t.plan = t.plan || {}; t.stays.forEach(s => { if (!s.checklist) s.checklist = mkList(CO_GENERIC(s.outT)); }); return t; };
+
+let trips = LS.get('tp_trips', null);
+if (!Array.isArray(trips) || !trips.length) trips = [SEED()];
+trips.forEach(fixTrip);
+let trip = trips.find(t => t.id === LS.get('tp_cur', '')) || trips[0];
+const saveTrips = () => { LS.set('tp_trips', trips); LS.set('tp_cur', trip.id); };
+
+let cache = {};
+const loadC = () => { cache = LS.get('tp_c_' + trip.id, {}) || {}; };
+const saveC = () => { if (!LS.set('tp_c_' + trip.id, cache)) { trips.forEach(t => { if (t.id !== trip.id) LS.del('tp_c_' + t.id); }); cache.st = {}; if (!LS.set('tp_c_' + trip.id, cache)) { cache.w = {}; LS.set('tp_c_' + trip.id, cache); } } };
+loadC();
+
+const sorted = t => t.stays.filter(s => s.place).slice().sort((a, b) => (a.inD + a.inT).localeCompare(b.inD + b.inT));
+const stayOn = (t, date) => sorted(t).find(s => date >= s.inD && date < s.outD) || null;
+const stayLabel = s => s.name || s.place.name;
+const range = t => { const S = sorted(t); if (!S.length) return [null, null]; let a = S[0].inD, b = S.at(-1).outD; t.dayTrips.forEach(d => { if (d.date && d.date < a) a = d.date; if (d.date && d.date > b) b = d.date; }); return [a, b]; };
+const drives = t => {
+  const S = sorted(t); if (!t.home || !S.length) return [];
+  const H = {id: 'home', label: t.home.name || 'Home', p: t.home};
+  const st = s => ({id: s.id, label: stayLabel(s), p: s.place, s});
+  const mk = (a, b, date, kind, x) => Object.assign({key: `${a.id}>${b.id}@${date}`, pair: `${a.id}>${b.id}`, from: a, to: b, date, kind}, x);
+  const out = [mk(H, st(S[0]), S[0].inD, 'go', {arriveBy: S[0].inT})];
+  for (let i = 0; i < S.length - 1; i++) out.push(mk(st(S[i]), st(S[i + 1]), S[i].outD, 'move', {checkout: S[i].outT, arriveBy: S[i + 1].inT}));
+  out.push(mk(st(S.at(-1)), H, S.at(-1).outD, 'home', {checkout: S.at(-1).outT}));
+  t.dayTrips.filter(d => d.place && d.date).forEach(d => { const base = stayOn(t, d.date); out.push(mk(base ? st(base) : H, {id: 'x' + d.id, label: d.place.name, p: d.place}, d.date, 'day', {})); });
+  const ord = {go: 0, home: 2, move: 1, day: 3};
+  return out.sort((a, b) => a.date.localeCompare(b.date) || ord[a.kind] - ord[b.kind]);
+};
+
+/* ================= geocoding ================= */
+const geocode = async (q, bias) => {
+  const m = q.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (m) return [{name: `${(+m[1]).toFixed(4)}, ${(+m[2]).toFixed(4)}`, addr: 'Map coordinates', lat: +m[1], lon: +m[2]}];
+  let u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q.trim())}&limit=6&lang=en`;
+  if (bias) u += `&lat=${bias.lat.toFixed(2)}&lon=${bias.lon.toFixed(2)}`;
+  const j = await getJSON(u, 15000);
+  return (j.features || []).map(f => {
+    const p = f.properties || {}, [lon, lat] = f.geometry.coordinates;
+    const street = [p.housenumber, p.street].filter(Boolean).join(' ');
+    const addr = [street, p.city || p.town || p.village || p.district || p.county, p.state, p.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+    return {name: p.name || street || addr, addr, lat: +lat.toFixed(5), lon: +lon.toFixed(5)};
+  });
+};
+
+/* ================= routes ================= */
+const refsOf = (steps, total) => {
+  const m = new Map();
+  steps.forEach(s => { const k = String(s.ref || '').split(';')[0].trim() || s.name; if (!k) return; const e = m.get(k) || {k, d: 0, o: m.size}; e.d += s.distance; m.set(k, e); });
+  return [...m.values()].filter(e => e.d >= Math.min(25000, total * 0.12)).sort((a, b) => a.o - b.o).slice(0, 3).map(e => e.k);
+};
+const osrm = async (pts, alts) => {
+  const c = pts.map(p => `${(+p.lon).toFixed(5)},${(+p.lat).toFixed(5)}`).join(';');
+  const j = await getJSON(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson&steps=true&annotations=duration${alts ? '&alternatives=3' : ''}`, 40000);
+  if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.message || 'no road route found');
+  return j.routes.map(rt => {
+    const co = rt.geometry.coordinates, du = rt.legs.flatMap(l => (l.annotation && l.annotation.duration) || []);
+    const ok = du.length === co.length - 1;
+    const cd = [0]; for (let i = 1; i < co.length; i++) cd.push(cd[i - 1] + hav(co[i - 1][1], co[i - 1][0], co[i][1], co[i][0]));
+    const tt = [0]; for (let i = 1; i < co.length; i++) tt.push(ok ? tt[i - 1] + du[i - 1] : rt.duration * cd[i] / (cd.at(-1) || 1));
+    const sc = ok && tt.at(-1) ? rt.duration / tt.at(-1) : 1;
+    const g = []; let lk = -1e9;
+    const push = (la, lo, t) => g.push([+la.toFixed(5), +lo.toFixed(5), Math.round(t)]);
+    for (let i = 0; i < co.length; i++) {
+      if (!(i === 0 || i === co.length - 1 || cd[i] - lk >= 0.4)) continue;
+      if (g.length) { const p = g.at(-1), gap = cd[i] - lk, n = Math.floor(gap / 1); for (let k = 1; k < n; k++) { const f = k / n; push(p[0] + (co[i][1] - p[0]) * f, p[1] + (co[i][0] - p[1]) * f, p[2] + (tt[i] * sc - p[2]) * f); } }
+      push(co[i][1], co[i][0], tt[i] * sc); lk = cd[i];
+    }
+    const steps = rt.legs.flatMap(l => l.steps || []);
+    const nums = new Set(), names = new Set();
+    steps.forEach(s => { (String(s.ref || '').match(/\d+[A-Z]?/gi) || []).forEach(n => nums.add(n.toUpperCase())); const nm = normRoad(s.name); if (nm.length >= 5) names.add(nm); });
+    return {dist: rt.distance, dur: rt.duration, g, refs: refsOf(steps, rt.distance), roads: {n: [...nums], m: [...names].slice(0, 150)}};
+  });
+};
+const normRoad = s => String(s || '').toLowerCase().replace(/\broad\b/g, 'rd').replace(/\bstreet\b/g, 'st').replace(/\bavenue\b/g, 'ave').replace(/\bdrive\b/g, 'dr').replace(/\bhighway\b/g, 'hwy').replace(/[^\w ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const lineOf = (r, n) => { const st = Math.max(1, Math.ceil(r.g.length / n)); return r.g.filter((p, i) => i % st === 0 || i === r.g.length - 1).map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(','); };
+
+const addSamples = async (list, d, notes) => {
+  let towns = [];
+  try {
+    const kinds = kmOf(list[0]).at(-1) < 150 ? 'city|town|village' : 'city|town';
+    const q = `[out:json][timeout:45];(${list.map(r => `node(around:2500,${lineOf(r, 110)})[place~"^(${kinds})$"][name];`).join('')});out 300;`;
+    const j = await overpass(q);
+    towns = (j.elements || []).map(e => ({name: e.tags['name:en'] || e.tags.name, lat: e.lat, lon: e.lon, rank: {city: 3, town: 2, village: 1}[e.tags.place] || 0}));
+  } catch (e) { notes.push('town names unavailable (' + e.message + ')'); }
+  const ep = [];
+  list.forEach((r, ri) => { const km = kmOf(r), step = Math.max(8, km.at(-1) / 45); let next = 0; r.g.forEach((p, i) => { if (km[i] >= next) { ep.push({ri, i}); next = km[i] + step; } }); });
+  try {
+    for (let k = 0; k < ep.length; k += 100) {
+      const ch = ep.slice(k, k + 100);
+      const j = await getJSON(`https://api.open-meteo.com/v1/elevation?latitude=${ch.map(e => list[e.ri].g[e.i][0]).join(',')}&longitude=${ch.map(e => list[e.ri].g[e.i][1]).join(',')}`, 20000);
+      (j.elevation || []).forEach((z, m) => { ch[m].z = z; });
+    }
+  } catch (e) { notes.push('elevations unavailable'); }
+  list.forEach((r, ri) => {
+    const km = kmOf(r), tot = km.at(-1), cand = [];
+    towns.forEach(tw => { const [i, dist] = nearestIdx(r, tw.lat, tw.lon); if (dist <= 3 && km[i] > 4 && km[i] < tot - 4) cand.push({name: tw.name, i, rank: tw.rank}); });
+    const ez = ep.filter(e => e.ri === ri && e.z != null), hp = [];
+    ez.forEach(e => {
+      if (e.z < 700 || km[e.i] < 8 || km[e.i] > tot - 8) return;
+      const near = ez.filter(o => Math.abs(km[o.i] - km[e.i]) <= 25);
+      if (!near.every(o => o.z <= e.z)) return;
+      const low = Math.min(...ez.filter(o => Math.abs(km[o.i] - km[e.i]) <= 60).map(o => o.z));
+      if (e.z - low >= 250) hp.push(e);
+    });
+    hp.sort((a, b) => b.z - a.z).slice(0, 4).forEach(e => cand.push({name: `High point · ${Math.round(e.z).toLocaleString('en-CA')} m`, i: e.i, rank: 5, hi: 1}));
+    cand.sort((a, b) => a.i - b.i);
+    const kept = [];
+    cand.forEach(c => { const last = kept.at(-1); if (last && km[c.i] - km[last.i] < 10) { if (c.rank > last.rank) kept[kept.length - 1] = c; } else kept.push(c); });
+    const S = [{name: d.from.label, i: 0, end: 1}, ...kept, {name: d.to.label, i: r.g.length - 1, end: 1}];
+    let F = [S[0]];
+    for (let k = 1; k < S.length; k++) {
+      const a = F.at(-1), b = S[k], gap = km[b.i] - km[a.i], n = Math.floor(gap / 40);
+      for (let m = 1; m <= n; m++) { const target = km[a.i] + gap * m / (n + 1); let i = a.i; while (i < b.i && km[i] < target) i++; F.push({name: Math.round(km[i]) + ' km mark', i, gap: 1}); }
+      F.push(b);
+    }
+    if (F.length > 60) { const named = F.filter(s => !s.gap); F = named.length <= 60 ? F.filter((s, k) => !s.gap || k % 2) : named.filter((s, k) => s.end || s.hi || k % Math.ceil(named.length / 58) === 0); }
+    r.S = F.map(s => ({name: s.name, i: s.i, hi: s.hi || 0, gap: s.gap || 0, lat: r.g[s.i][0], lon: r.g[s.i][1], t: r.g[s.i][2], km: Math.round(km[s.i])}));
+  });
+};
+
+const routesFor = async d => {
+  const vias = trip.vias[d.pair] || [];
+  const sig = JSON.stringify([d.from.p.lat, d.from.p.lon, d.to.p.lat, d.to.p.lon, vias.map(v => [v.lat, v.lon])]);
+  const c = (cache.r || {})[d.pair];
+  if (c && c.sig === sig && c.v === 3) return {routes: c.routes, notes: c.notes || []};
+  const notes = [];
+  const main = await osrm([d.from.p, d.to.p], true);
+  let list = main.map((r, i) => Object.assign(r, {id: 'r' + i, via: null}));
+  for (const v of vias) {
+    try { const [r] = await osrm([d.from.p, v, d.to.p], false); list.push(Object.assign(r, {id: 'v' + uid(), via: v.name, viaP: [v.lat, v.lon]})); }
+    catch (e) { notes.push(`no route via ${v.name}`); }
+  }
+  list = list.filter((r, i) => !list.slice(0, i).some(q => Math.abs(q.dist - r.dist) / r.dist < 0.01 && Math.abs(q.dur - r.dur) / r.dur < 0.02));
+  list.forEach((r, i) => { r.n = i + 1; r.label = r.via ? 'via ' + r.via : (r.refs.length ? 'via ' + r.refs.join(', ') : 'Route ' + (i + 1)); });
+  await addSamples(list, d, notes);
+  ['e', 'w'].forEach(k => Object.keys(cache[k] || {}).forEach(x => { if (x.startsWith(d.pair + '@')) delete cache[k][x]; }));
+  Object.keys(cache.st || {}).forEach(x => { if (x.startsWith(d.pair + '|')) delete cache.st[x]; });
+  cache.r =Object.assign({}, cache.r, {[d.pair]: {v: 3, sig, at: Date.now(), routes: list, notes}});
+  saveC();
+  return {routes: list, notes};
+};
+
+/* ================= weather along routes ================= */
+const pk = s => s.lat.toFixed(3) + ',' + s.lon.toFixed(3);
+const wxFor = async (d, routes, force) => {
+  const c = (cache.w || {})[d.key];
+  if (!force && c && Date.now() - c.at < 45 * 60e3) return c;
+  const today = todayS();
+  if (d.date > addD(today, 15)) return {at: Date.now(), none: `Hourly forecasts for ${fmtD(d.date)} open around ${fmtD(addD(d.date, -15))}. Routes and road events still show.`, pts: {}};
+  if (d.date < addD(today, -60)) return {at: Date.now(), none: 'This drive is too far in the past for weather data.', pts: {}};
+  const pts = new Map(); routes.forEach(r => r.S.forEach(s => pts.set(pk(s), s)));
+  const arr = [...pts.entries()], out = {};
+  for (let k = 0; k < arr.length; k += 80) {
+    const ch = arr.slice(k, k + 80);
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${ch.map(e => e[1].lat.toFixed(3)).join(',')}&longitude=${ch.map(e => e[1].lon.toFixed(3)).join(',')}&hourly=temperature_2m,precipitation,rain,snowfall,weather_code,wind_gusts_10m,visibility&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&start_date=${d.date}&end_date=${addD(d.date, 1)}`;
+    let j;
+    try { j = await getJSON(u, 30000); }
+    catch (e) { if (!/429/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 8000)); try { j = await getJSON(u, 30000); } catch (e2) { throw new Error(/429/.test(e2.message) ? 'the weather service is busy, tap Refresh in a minute' : e2.message); } }
+    if (!Array.isArray(j)) j = [j];
+    const r1 = a => (a || []).map(v => v == null ? null : Math.round(v * 10) / 10);
+    j.forEach((w, m) => { const h = w.hourly || {}; out[ch[m][0]] = {off: w.utc_offset_seconds, z: w.elevation, t: h.time || [], temp: r1(h.temperature_2m), pr: r1(h.precipitation), rain: r1(h.rain), snow: r1(h.snowfall), code: h.weather_code || [], gust: (h.wind_gusts_10m || []).map(v => v == null ? null : Math.round(v)), vis: (h.visibility || []).map(v => v == null ? null : Math.round(v)), sr: (w.daily || {}).sunrise || [], ss: (w.daily || {}).sunset || []}; });
+  }
+  const res = {at: Date.now(), pts: out};
+  cache.w = Object.assign({}, cache.w, {[d.key]: res}); saveC();
+  return res;
+};
+const isDark = (w, sec) => { for (let k = 0; k < w.sr.length; k++) if (sec >= w.sr[k] && sec < w.ss[k]) return false; return true; };
+const cond = (w, sec) => {
+  if (!w || !w.t.length) return null;
+  const i = Math.floor((sec - w.t[0]) / 3600); if (i < 0 || i >= w.t.length) return null;
+  let rain3 = 0; for (let k = Math.max(0, i - 2); k <= i; k++) rain3 += w.rain[k] || 0;
+  return {temp: w.temp[i], pr: w.pr[i] || 0, rain: w.rain[i] || 0, snow: w.snow[i] || 0, code: w.code[i], gust: w.gust[i], vis: w.vis[i], rain3, dark: isDark(w, sec)};
+};
+const FRZ = [56, 57, 66, 67];
+const hz = c => {
+  const f = []; let s = 0;
+  if (!c) return {s, f, lvl: ''};
+  if (FRZ.includes(c.code)) { s += 6; f.push(['sev', 'Freezing rain']); }
+  if (c.snow >= 3) { s += 6; f.push(['sev', `Heavy snow ${c.snow} cm/h`]); }
+  else if (c.snow >= 1) { s += 3; f.push(['cau', `Snow ${c.snow} cm/h`]); }
+  else if (c.snow >= 0.2) { s += 1; f.push(['cau', `Light snow ${c.snow} cm/h`]); }
+  else if (c.snow > 0) { s += 0.3; f.push(['low', 'Flurries']); }
+  if (c.temp != null && c.temp <= 0.5 && c.rain3 > 0.1 && !FRZ.includes(c.code)) { s += 2; f.push(['cau', 'Black ice risk']); }
+  if (c.gust >= 80) { s += 3; f.push(['sev', `Gusts ${c.gust} km/h`]); } else if (c.gust >= 60) { s += 1; f.push(['cau', `Gusts ${c.gust} km/h`]); }
+  if (c.vis != null && c.vis < 500) { s += 2; f.push(['cau', 'Very poor visibility']); } else if (c.code === 45 || c.code === 48) { s += 1; f.push(['cau', 'Fog']); }
+  if (c.rain >= 4) { s += 1; f.push(['cau', 'Heavy rain']); }
+  if (c.dark) s += 0.3;
+  return {s, f, lvl: f.some(x => x[0] === 'sev') ? 'sev' : f.some(x => x[0] === 'cau') ? 'cau' : ''};
+};
+
+/* ================= road events & weather alerts ================= */
+const tidy = t => String(t || '').replace(/\s*Last update[d]?:.*$/is, '').replace(/\s+/g, ' ').trim();
+const evSev = ev => {
+  const st = (ev.roads || []).map(r => r.state || '').join(' ').toUpperCase(), t = String(ev.description || '').toLowerCase();
+  const full = /\b(road|highway) (is )?closed\b|full closure|closed in both directions|closed (north|south|east|west)bound/.test(t);
+  if (ev.event_type === 'CONSTRUCTION' || ev.event_type === 'SPECIAL_EVENT') { if (full && !/detour/.test(t)) return 'sev'; return /delay|single lane|alternating|closed|detour/.test(t) ? 'cau' : 'low'; }
+  if (/(^|\s)CLOSED(\s|$)/.test(st) || full || /avalanche control/.test(t) || (ev.event_type === 'INCIDENT' && ev.severity === 'MAJOR')) return 'sev';
+  if (/delay|single lane|alternating|compact snow|slippery|chains|travel advisory/.test(t) || ev.event_type === 'WEATHER_CONDITION' || ev.event_type === 'INCIDENT') return 'cau';
+  return 'low';
+};
+const schedTxt = s => { const iv = s && s.intervals && s.intervals[0]; if (!iv) return ''; const [a, b] = String(iv).split('/'); const f = x => { const t = Date.parse(x); return isNaN(t) ? '' : new Date(t).toLocaleString('en-CA', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); }; return [f(a), f(b)].filter(Boolean).join(' to '); };
+const alertSum = t => { t = String(t || ''); const w = t.match(/What:\s*([^\n]+)/i), wh = t.match(/When:\s*([^\n]+)/i); return w ? w[1].trim() + (wh ? ' When: ' + wh[1].trim() : '') : t.replace(/\s+/g, ' ').slice(0, 260); };
+const BC = [-139.1, 48.2, -114, 60], CA = [-141, 41.6, -52, 84];
+
+const eventsFor = async (d, routes, force) => {
+  const c = (cache.e || {})[d.key];
+  if (!force && c && Date.now() - c.at < 15 * 60e3) return c;
+  const bb = bboxOf(routes), pb = [bb[0] - 0.05, bb[1] - 0.05, bb[2] + 0.05, bb[3] + 0.05].map(v => v.toFixed(3)).join(',');
+  const res = {at: Date.now(), ev: [], al: [], src: [], fail: []};
+  const jobs = [];
+  if (inter(bb, BC)) jobs.push(['DriveBC', getJSON(`https://api.open511.gov.bc.ca/events?format=json&status=ACTIVE&limit=500&bbox=${pb}`, 25000).then(j => {
+    (j.events || []).forEach(ev => {
+      let cs = coordsOf(ev.geography);
+      if (cs.length > 1) { const dn = [cs[0]]; for (let i = 1; i < cs.length; i++) { const [a, b] = cs[i - 1], [c, e] = cs[i], n = Math.min(30, Math.floor(hav(b, a, e, c))); for (let k = 1; k < n; k++) dn.push([a + (c - a) * k / n, b + (e - b) * k / n]); dn.push(cs[i]); } cs = dn; }
+      if (cs.length > 60) { const st = Math.ceil(cs.length / 60); cs = cs.filter((_, i) => i % st === 0); }
+      const road = ((ev.roads || [])[0] || {}).name || '', num = (road.match(/^highway\s*(\d+[a-z]?)/i) || [])[1], desc = normRoad(ev.description);
+      const on = {};
+      routes.forEach(r => {
+        const R = r.roads || {n: [], m: []};
+        const match = num ? R.n.includes(num.toUpperCase()) : road && !/^other/i.test(road) ? R.m.includes(normRoad(road)) : R.m.some(m => m.length >= 8 && desc.includes(m));
+        if (!match) return;
+        let best = [0, 1e9], near = 0; cs.forEach(([lo, la]) => { const n = nearestIdx(r, la, lo); if (n[1] <= 1.5) near++; if (n[1] < best[1]) best = n; });
+        if (best[1] <= 1.5 && (cs.length < 2 || near / cs.length >= 0.3)) on[r.id] = best[0];   /* a line event that only touches the route belongs to a crossing road */
+      });
+      if (!Object.keys(on).length) return;
+      const iv = ev.schedule && ev.schedule.intervals && ev.schedule.intervals[0], [a, b] = iv ? String(iv).split('/') : [];
+      const w = String(ev.description || '').match(/From (\d{1,2}):(\d{2}) ?([AP]M)[^.]*? to (\d{1,2}):(\d{2}) ?([AP]M)/i);
+      const m12 = (h, m, ap) => (+h % 12 + (/p/i.test(ap) ? 12 : 0)) * 60 + +m;
+      res.ev.push({id: ev.id, type: human(String(ev.event_type || '').toLowerCase()), sev: evSev(ev), road, text: tidy(ev.description || ev.headline), upd: ev.updated, sched: schedTxt(ev.schedule), st: a ? Date.parse(a) || null : null, en: b ? Date.parse(b) || null : null, win: w ? [m12(w[1], w[2], w[3]), m12(w[4], w[5], w[6])] : null, on, src: 'DriveBC'});
+    });
+  })]);
+  const allS = routes.flatMap(r => r.S.map(s => ({r, s})));
+  const inCA = allS.some(({s}) => s.lat >= (s.lon < -123.3 ? 48.2 : s.lon < -95 ? 48.95 : 41.6) && inter([s.lon, s.lat, s.lon, s.lat], CA));
+  if (inCA) jobs.push(['Environment Canada', getJSON(`https://api.weather.gc.ca/collections/weather-alerts/items?f=json&lang=en&limit=500&bbox=${pb}`, 25000).then(j => {
+    const now = new Date().toISOString(), seen = new Set();
+    (j.features || []).forEach(f => {
+      const p = f.properties || {};
+      if (p.status_en === 'ended' || (p.expiration_datetime && p.expiration_datetime < now)) return;
+      const key = p.alert_name_en + '|' + p.feature_name_en; if (seen.has(key)) return;
+      const on = {};
+      allS.forEach(({r, s}) => { if (inGeom(f.geometry, s.lon, s.lat)) (on[r.id] = on[r.id] || []).includes(s.name) || on[r.id].push(s.name); });
+      if (!Object.keys(on).length) return; seen.add(key);
+      res.al.push({lvl: /coastal flood|storm surge|high tide|air quality|heat/i.test(p.alert_name_en || '') ? 'low' : p.alert_type === 'warning' ? 'sev' : p.alert_type === 'statement' ? 'low' : 'cau', name: cap(p.alert_name_en || 'Weather alert'), where: p.feature_name_en || '', text: alertSum(p.alert_text_en), exp: p.expiration_datetime, on, src: 'Environment Canada'});
+    });
+  })]);
+  const us = allS.filter(({s}) => s.lat < 49.0 && s.lat > 24 && s.lon > -125 && s.lon < -66.9);
+  if (us.length) {
+    const pick = us.filter((x, i) => i % Math.max(1, Math.ceil(us.length / 8)) === 0);
+    jobs.push(['US National Weather Service', Promise.all(pick.map(({s}) => getJSON(`https://api.weather.gov/alerts/active?point=${s.lat.toFixed(3)},${s.lon.toFixed(3)}`, 20000).catch(() => ({features: []})))).then(arr => {
+      const seen = new Map();
+      arr.forEach((j, k) => (j.features || []).forEach(f => {
+        const p = f.properties || {}; let a = seen.get(p.id);
+        if (!a) { a = {lvl: /extreme|severe/i.test(p.severity) ? 'sev' : /moderate/i.test(p.severity) ? 'cau' : 'low', name: p.event || 'Weather alert', where: p.areaDesc || '', text: String(p.headline || '').slice(0, 260), exp: p.expires, on: {}, src: 'NWS'}; seen.set(p.id, a); res.al.push(a); }
+        us.forEach(({r, s}) => { if (f.geometry ? inGeom(f.geometry, s.lon, s.lat) : s === pick[k].s) (a.on[r.id] = a.on[r.id] || []).includes(s.name) || a.on[r.id].push(s.name); });
+        if (!Object.keys(a.on).length) a.on[pick[k].r.id] = [pick[k].s.name];
+      }));
+    })]);
+  }
+  const done = await Promise.allSettled(jobs.map(j => j[1]));
+  done.forEach((x, i) => (x.status === 'fulfilled' ? res.src : res.fail).push(jobs[i][0]));
+  if (jobs.length && res.fail.length === jobs.length && c) throw new Error('road and alert sources unreachable');
+  cache.e = Object.assign({}, cache.e, {[d.key]: res}); saveC();
+  return res;
+};
+
+/* ================= evaluation ================= */
+const D = {key: null, forKey: null, routes: null, notes: [], wx: null, ev: null, live: null, err: [], busy: false, tok: 0};
+const offOf = d => { const w = D.wx && D.routes && D.wx.pts[pk(D.routes[0].S[0])]; return w ? w.off : devOff(d.date); };
+const depEpoch = (d, min) => dU(d.date) + min * 60e3 - offOf(d) * 1000;
+const defDep = d => {
+  if (d.kind === 'go') { const rc = (cache.r || {})[d.pair], dur = rc ? Math.min(...rc.routes.map(r => r.dur)) : null; if (!dur) return 540; return Math.max(360, Math.min(840, Math.round((hm(d.arriveBy) - dur / 60 - 60) / 30) * 30)); }
+  if (d.kind === 'day') return 600;
+  return hm(d.checkout || '10:00');
+};
+const depMin = d => trip.dep[d.key] != null ? trip.dep[d.key] : defDep(d);
+const evalRoute = (r, dep, live) => {
+  const L = live && live.rid === r.id ? live : null;
+  const t0 = L ? r.g[L.i][2] : 0, base = L ? L.at - t0 * 1000 : dep;
+  const rows = r.S.map(s => {
+    const eta = base + s.t * 1000, passed = !!L && s.t < t0 - 60;
+    const w = D.wx && D.wx.pts[pk(s)], c = !passed && w ? cond(w, eta / 1000) : null;
+    return {s, eta, w, c, h: hz(c), passed};
+  });
+  const off0 = rows[0].w ? rows[0].w.off : devOff(dS(base));
+  const evs = [], later = [];
+  ((D.ev && D.ev.ev) || []).forEach(e => {
+    if (e.on[r.id] == null || (L && r.g[e.on[r.id]][2] < t0)) return;
+    const eta = base + r.g[e.on[r.id]][2] * 1000, lm = locMin(eta, off0);
+    const inWin = !e.win || (e.win[0] <= e.win[1] ? lm >= e.win[0] && lm <= e.win[1] : lm >= e.win[0] || lm <= e.win[1]);
+    ((!e.st || eta >= e.st - 30 * 60e3) && (!e.en || eta <= e.en) && inWin ? evs : later).push(e);
+  });
+  const soon = dep - Date.now() < 72 * 3600e3;
+  const als = soon ? ((D.ev && D.ev.al) || []).filter(a => a.on[r.id] && a.on[r.id].length && (!a.exp || Date.parse(a.exp) >= base)) : [];
+  const wsc = rows.reduce((a, x) => a + x.h.s, 0);
+  const esc_ = evs.reduce((a, e) => a + ({sev: 12, cau: 2, low: 0.3}[e.sev] || 0), 0) + als.reduce((a, x) => a + ({sev: 4, cau: 1.5, low: 0.3}[x.lvl] || 0), 0);
+  const arrive = base + r.dur * 1000, lw = rows.at(-1).w, arrDark = lw ? isDark(lw, arrive / 1000) : false;
+  return {r, rows, wsc, esc: esc_, haz: wsc + esc_, score: wsc + esc_ + r.dur / 3600 * 0.6 + (arrDark ? 1 : 0), arrive, arrDark, evs, later, als, hasWx: rows.some(x => x.c), closed: evs.some(e => e.sev === 'sev')};
+};
+const absCol = h => h >= 8 ? 'red' : h >= 2 ? 'yellow' : 'green';
+const rankColors = E => {
+  if (E.length === 1) return [absCol(E[0].haz)];
+  const sc = E.map(e => e.score), mn = Math.min(...sc), mx = Math.max(...sc);
+  return E.map((e, i) => { if (e.closed) return 'red'; const s = sc[i]; if (mx - mn < 1 || s - mn < 0.5) return 'green'; if (s === mx) return 'red'; return 'yellow'; });
+};
+const bestDep = d => {
+  if (!D.wx || D.wx.none || !D.routes) return null;
+  const def = defDep(d); let b = null;
+  for (let m = 300; m <= 1080; m += 30) {
+    const dep = depEpoch(d, m);
+    D.routes.forEach((r, ri) => {
+      const e = evalRoute(r, dep); if (!e.hasWx) return;
+      let sc = e.score + Math.abs(m - def) / 240;
+      if (d.arriveBy) { const early = (hm(d.arriveBy) - locMin(e.arrive, offOf(d))) / 60; if (early > 1) sc += (early - 1) * 0.4; }
+      if (!b || sc < b.sc - 1e-9) b = {sc, m, ri, e};
+    });
+  }
+  return b;
+};
+const worstText = e => {
+  const by = new Map();
+  e.rows.forEach(x => x.h.f.forEach(([lvl, txt]) => { const k = txt.replace(/[\d.]+ (cm\/h|km\/h)/, '').trim(); const o = by.get(k) || {lvl, txt: k, at: []}; if (o.at.length < 2) o.at.push(x.s.name); by.set(k, o); }));
+  const arr = [...by.values()].sort((a, b) => (a.lvl === 'sev' ? 0 : a.lvl === 'cau' ? 1 : 2) - (b.lvl === 'sev' ? 0 : b.lvl === 'cau' ? 1 : 2));
+  return arr.slice(0, 3).map(o => `<span class="tag ${o.lvl}">${esc(o.txt)}</span> ${esc(o.at.join(', '))}`).join('<br>');
+};
+
+/* ================= drives UI ================= */
+const drawDepSel = d => {
+  const cur = depMin(d); let h = '';
+  for (let m = 240; m <= 1260; m += 30) h += `<option value="${m}" ${m === cur ? 'selected' : ''}>${fmtM(m)}</option>`;
+  if (cur % 30) h = `<option value="${cur}" selected>${fmtM(cur)}</option>` + h;
+  $('depSel').innerHTML = h;
+};
+const setStatus = t => { $('dStatus').textContent = t; };
+async function loadDrive(force) {
+  const list = drives(trip);
+  if (!list.length) { renderDrive(); return; }
+  if (!list.some(x => x.key === D.key)) { const t = todayS(); D.key = (list.find(x => x.date === t && x.kind !== 'day') || list.find(x => x.date >= t) || list[0]).key; }
+  const d = list.find(x => x.key === D.key), tok = ++D.tok;
+  if (D.forKey !== d.key) { D.routes = null; D.wx = null; D.ev = null; D.live = null; D.notes = []; D.forKey = d.key; lastFit = ''; }
+  D.err = []; D.busy = true; renderDrive();
+  setStatus('Finding routes…');
+  try { const r = await routesFor(d); D.routes = r.routes; D.notes = r.notes; } catch (e) { D.err.push('Routes: ' + e.message); }
+  if (tok !== D.tok) return;
+  if (D.routes) {
+    D.wx = (cache.w || {})[d.key] || null; D.ev = (cache.e || {})[d.key] || null;
+    renderDrive(); setStatus('Checking weather and roads…');
+    const [w, ev] = await Promise.allSettled([wxFor(d, D.routes, force), eventsFor(d, D.routes, force)]);
+    if (tok !== D.tok) return;
+    if (w.status === 'fulfilled') D.wx = w.value; else D.err.push('Weather: ' + w.reason.message + (D.wx ? ' (showing saved forecast)' : ''));
+    if (ev.status === 'fulfilled') D.ev = ev.value; else D.err.push('Roads: ' + ev.reason.message + (D.ev ? ' (showing saved events)' : ''));
+  }
+  D.busy = false; renderDrive();
+}
+const agoT = ms => { const m = Math.round((Date.now() - ms) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(ms).toLocaleDateString('en-CA', {month: 'short', day: 'numeric'}); };
+
+function renderDrive() {
+  const list = drives(trip);
+  $('dEmpty').innerHTML = list.length ? '' : `<div class="card empty"><p>Add a home and at least one stay to see the drives.</p><a class="book" href="#trip">Set up trip</a></div>`;
+  $('dMain').hidden = !list.length;
+  if (!list.length) return;
+  const d = list.find(x => x.key === D.key) || list[0];
+  $('dSel').innerHTML = list.map(x => `<option value="${esc(x.key)}" ${x.key === d.key ? 'selected' : ''}>${esc(fmtD(x.date))}: ${esc(x.from.label)} → ${esc(x.to.label)}${x.kind === 'day' ? ' (day trip)' : ''}</option>`).join('');
+  drawDepSel(d);
+  const st = [];
+  if (D.busy) st.push('Updating…');
+  if (D.wx && !D.wx.none) st.push('Weather ' + agoT(D.wx.at));
+  if (D.ev) st.push((D.ev.src.length ? D.ev.src.join(', ') : 'No road-event source for this area') + ' ' + agoT(D.ev.at) + (D.ev.fail.length ? ' · unreachable: ' + D.ev.fail.join(', ') : ''));
+  if (!D.busy) setStatus(st.concat(D.err).concat(D.notes.length ? ['Note: ' + D.notes.join('; ')] : []).join(' · '));
+  if (!D.routes) { $('routeCards').innerHTML = D.err.length ? `<div class="al sev"><b>Couldn't load routes</b>${esc(D.err.join(' · '))}. Check the connection and tap Refresh.</div>` : '<p class="note">Loading routes…</p>'; ['bestBox', 'alertBox', 'liveBox', 'timeline', 'depBody'].forEach(k => { $(k).innerHTML = ''; }); return; }
+  const dep = depEpoch(d, depMin(d)), off = offOf(d);
+  const E = D.routes.map(r => evalRoute(r, dep, D.live));
+  const cols = rankColors(E);
+  let si = Math.min(Math.max(0, (trip.plan[d.key] || 1) - 1), D.routes.length - 1);
+  const sel = E[si];
+
+  /* live */
+  if (D.live && D.live.rid === sel.r.id) {
+    const L = D.live, km = kmOf(sel.r), left = sel.r.dur - sel.r.g[L.i][2];
+    $('liveBox').innerHTML = `<div class="card livebox"><b>📍 From your location at ${fmtE(L.at, off)}</b><p style="margin:4px 0">About km ${Math.round(km[L.i])} of ${Math.round(km.at(-1))} on ${esc(sel.r.label)}. Roughly ${durS(Math.max(0, left))} to go, arriving ~${fmtE(L.at + left * 1000, sel.rows.at(-1).w ? sel.rows.at(-1).w.off : off)}.${L.dist > 8 ? ` <span class="err">You're about ${Math.round(L.dist)} km from this route, so times may be off.</span>` : ''}</p><p class="note">Your location stays on this phone; it isn't sent anywhere.</p><div class="btns small"><button type="button" data-act="where">Update</button><button type="button" data-act="liveoff">Back to planned times</button></div></div>`;
+  } else $('liveBox').innerHTML = '';
+
+  /* best departure */
+  const b = bestDep(d);
+  let bh = '';
+  if (D.wx && D.wx.none) bh = `<div class="card best"><b>Suggested departure</b><p>${esc(D.wx.none)}</p><p class="note">Fastest now: ${esc(E.slice().sort((a, c) => a.r.dur - c.r.dur)[0].r.label)}, ${durS(Math.min(...D.routes.map(r => r.dur)))}.</p></div>`;
+  else if (b) {
+    const bOff = b.e.rows.at(-1).w ? b.e.rows.at(-1).w.off : off;
+    const same = b.m === depMin(d) && b.ri === si;
+    const ws = worstText(b.e);
+    bh = `<div class="card best"><b>Suggested departure</b><div class="big">Leave ${esc(d.from.label)} at ${fmtM(b.m)} by Route ${b.e.r.n} (${esc(b.e.r.label)})</div><p>Arrive around ${fmtE(b.e.arrive, bOff, d.date)}${b.e.arrDark ? ' (after dark)' : ''}. ${ws ? 'Watch for:<br>' + ws : 'No weather problems expected along the way.'}</p>${d.arriveBy ? `<p class="note">Check-in at ${esc(d.to.label)} from ${fmtHM(d.arriveBy)}.</p>` : d.checkout ? `<p class="note">Check-out is ${fmtHM(d.checkout)}.</p>` : ''}${same ? '<p class="note">That\'s your current plan.</p>' : `<div class="btns" style="margin-top:8px"><button type="button" data-act="usebest" data-m="${b.m}" data-n="${b.e.r.n}">Use this plan</button></div>`}<p class="note">Based on hourly forecasts at each point for the time you'd pass it, road events, drive time and daylight.</p></div>`;
+  }
+  if (d.date < todayS()) bh = `<p class="note">This drive was on ${fmtD(d.date)}. Showing how it looks with today's road events and that day's weather.</p>` + bh;
+  $('bestBox').innerHTML = bh;
+
+  /* alerts */
+  const collect = k => { const m = new Map(); [sel].forEach(e => e[k].forEach(x => { const id = x.id || x.name + '|' + x.where, o = m.get(id) || {x, n: []}; o.n.push(e.r.n); m.set(id, o); })); return [...m.values()]; };
+  const ah = collect('als').filter(o => o.x.lvl !== 'low').map(({x: a, n}) => `<div class="al ${a.lvl}"><b>${esc(a.name)}: ${esc(a.where)}</b>${esc(a.text)}<div class="note">Route ${n.join(', ')} · ${esc(a.src)}${a.exp ? ' · until ' + esc(new Date(a.exp).toLocaleString('en-CA', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : ''}</div></div>`)
+    .concat(collect('evs').filter(o => o.x.sev !== 'low').sort((a, b) => (a.x.sev === 'sev' ? 0 : 1) - (b.x.sev === 'sev' ? 0 : 1)).map(({x: e, n}) => `<div class="al ${e.sev}"><b>${esc(e.road || 'Road')}: ${esc(cap(e.type))}</b>${esc(e.text)}${e.sched ? `<div class="note">Scheduled: ${esc(e.sched)}</div>` : ''}<div class="note">Route ${n.join(', ')} · ${esc(e.src)}</div></div>`));
+  $('alertBox').innerHTML = ah.length ? `<h3 style="margin:4px 0 6px">On Route ${sel.r.n}, active when you'd pass</h3>` + ah.join('') : '';
+
+  /* route cards */
+  $('routeCards').innerHTML = E.map((e, i) => {
+    const aOff = e.rows.at(-1).w ? e.rows.at(-1).w.off : off, ws = worstText(e);
+    const ec = {sev: e.evs.filter(x => x.sev === 'sev').length, cau: e.evs.filter(x => x.sev === 'cau').length, low: e.evs.filter(x => x.sev === 'low').length};
+    const via = e.r.viaP ? [e.r.viaP] : i > 0 ? [e.r.g[Math.floor(e.r.g.length / 2)].slice(0, 2)] : [];
+    return `<div class="rc ${cols[i]} ${i === si ? 'sel' : ''}"><div><span class="badge ${cols[i]}">${cols[i] === 'green' ? 'Best bet' : cols[i] === 'yellow' ? 'Some issues' : 'Most disrupted'}</span></div><h3>Route ${e.r.n} · ${esc(e.r.label)}</h3><div class="big">${durS(e.r.dur)} · ${Math.round(e.r.dist / 1000)} km</div><p>Arrive ~${fmtE(e.arrive, aOff, d.date)}${e.arrDark ? ' (dark)' : ''}</p><p>${D.wx && D.wx.none ? '<span class="note">No forecast yet</span>' : ws || 'No weather problems expected'}</p><p>${ec.sev ? `<span class="tag sev">${ec.sev} closure/major</span>` : ''}${ec.cau ? `<span class="tag cau">${ec.cau} caution</span>` : ''}${ec.low ? `<span class="tag low">${ec.low} minor</span>` : ''}${e.als.filter(a => a.lvl !== 'low').map(a => `<span class="tag ${a.lvl}">${esc(a.name)}</span>`).join('')}${!e.evs.length && !e.als.length && D.ev ? '<span class="tag low">No road events</span>' : ''}</p><div class="btns"><button type="button" data-act="pick" data-n="${e.r.n}" aria-pressed="${i === si}">${i === si ? 'Chosen' : 'Choose'}</button><a class="book" style="background:var(--bg);color:var(--teal);border:1px solid var(--ctl)" href="${gmDir(d.from.p, d.to.p, via)}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
+  }).join('');
+
+  /* timeline */
+  $('tlHead').textContent = `Along Route ${sel.r.n} (${sel.r.label})`;
+  $('tlNote').textContent = D.wx && D.wx.none ? D.wx.none : (D.live && D.live.rid === sel.r.id ? 'Times from your current location.' : `Times if you leave at ${fmtM(depMin(d))}. Weather is the forecast for the hour you'd pass each point.`);
+  const items = sel.rows.map(x => ({i: x.s.i, x})).concat(sel.evs.map(e => ({i: e.on[sel.r.id], e}))).sort((a, c) => a.i - c.i || (a.x ? -1 : 1));
+  $('timeline').innerHTML = items.map(it => {
+    if (it.e) { const e = it.e, eta = (D.live && D.live.rid === sel.r.id ? D.live.at - sel.r.g[D.live.i][2] * 1000 : dep) + sel.r.g[e.on[sel.r.id]][2] * 1000; return `<li class="ev ${e.sev}"><div class="tm">${fmtE(eta, off)}<small>km ${Math.round(kmOf(sel.r)[e.on[sel.r.id]])}</small></div><div class="b"><b>${e.sev === 'sev' ? '⛔' : '⚠'} ${esc(e.road)}: ${esc(cap(e.type))}</b><p>${esc(e.text)}</p>${e.sched ? `<p class="note">Scheduled: ${esc(e.sched)}</p>` : ''}</div></li>`; }
+    const x = it.x, w = x.w, c = x.c, [ic, tx] = WMO(c && c.code);
+    const z = w && w.z != null ? ` · ${Math.round(w.z).toLocaleString('en-CA')} m` : '';
+    const wl = c ? `${ic} ${tx}, ${Math.round(c.temp)}°C${c.snow > 0 ? `, snow ${c.snow} cm/h` : c.rain > 0 ? `, rain ${c.rain} mm/h` : ''}${c.gust >= 50 ? `, gusts ${c.gust} km/h` : ''}${c.dark ? ' · dark' : ''}` : x.passed ? 'Passed' : (D.wx && !D.wx.none ? 'No forecast for this hour' : '');
+    return `<li class="${x.h.lvl} ${x.passed ? 'passed' : ''}"><div class="tm">${fmtE(x.eta, w ? w.off : off, d.date)}<small>km ${x.s.km}</small></div><div class="b"><b>${esc(x.s.name)}${z && !x.s.hi ? `<span class="note">${z}</span>` : ''}</b><p>${wl}</p>${x.h.f.length ? `<p>${x.h.f.map(f => `<span class="tag ${f[0]}">${esc(f[1])}</span>`).join('')}</p>` : ''}</div></li>`;
+  }).join('') + (sel.later.length ? `<li><div class="tm"></div><div class="b"><details class="fold"><summary><b>${sel.later.length} more road event${sel.later.length > 1 ? 's' : ''} on this route</b><span class="sumline">Not active when you'd pass: night work or other dates</span></summary>${sel.later.map(e => `<p><span class="tag ${e.sev}">${esc(e.road)}</span> ${esc(e.text)}</p>`).join('')}</details></div></li>` : '');
+  const sum = (D.ev && D.ev.al || []).filter(a => a.lvl === 'low' && a.on[sel.r.id]);
+  if (sum.length) $('timeline').innerHTML += `<li><div class="tm"></div><div class="b"><p class="note">Also in effect nearby: ${sum.map(a => esc(a.name + ' (' + a.where + ')')).join('; ')}. These don't usually affect driving.</p></div></li>`;
+
+  /* departure comparison */
+  if (D.wx && !D.wx.none) {
+    let t = `<div class="tblwrap"><table class="deptab"><thead><tr><th>Leave</th>${D.routes.map(r => `<th>Route ${r.n}</th>`).join('')}<th></th></tr></thead><tbody>`;
+    for (let m = 300; m <= 1080; m += 60) {
+      const dp = depEpoch(d, m), ee = D.routes.map(r => evalRoute(r, dp));
+      t += `<tr class="${Math.abs(m - depMin(d)) < 30 ? 'cur' : ''}"><td><b>${fmtM(m)}</b></td>${ee.map(e => `<td><span class="dot ${absCol(e.haz)}"></span>${fmtE(e.arrive, e.rows.at(-1).w ? e.rows.at(-1).w.off : off)}${e.arrDark ? ' 🌙' : ''}</td>`).join('')}<td><button type="button" data-act="setdep" data-m="${m}">Use</button></td></tr>`;
+    }
+    $('depBody').innerHTML = t + `</tbody></table></div><p class="note">Times are arrival times. <span class="dot"></span>clear <span class="dot yellow"></span>some snow, ice, wind or events <span class="dot red"></span>serious. 🌙 arrives after dark.</p>`;
+  } else $('depBody').innerHTML = `<p class="note">${esc((D.wx && D.wx.none) || 'Waiting for the forecast…')}</p>`;
+
+  /* vias */
+  const vias = trip.vias[d.pair] || [];
+  $('viaBody').innerHTML = `${vias.length ? `<ul class="colist">${vias.map((v, i) => `<li><span style="padding:10px 0">${esc(v.name)}</span><button type="button" class="x" data-act="rmvia" data-i="${i}" aria-label="Remove ${esc(v.name)}">×</button></li>`).join('')}</ul>` : ''}${placePicker('via', null, 'Town or place the route should pass through', 'The router finds the best road through it. Works for both directions if you add it to the return drive too.')}`;
+
+  /* stops */
+  const sk = d.pair + '|' + sel.r.id, stc = (cache.st || {})[sk];
+  $('stopsBody').innerHTML = stc ? stopsHtml(stc, sel, dep, off) : `<p class="note">Finds gas stations, coffee, food, washrooms and rest areas within about 700 m of Route ${sel.r.n}, from OpenStreetMap.</p><button type="button" data-act="stops">Find stops</button>`;
+
+  drawMap(d, E, cols, si);
+}
+
+const STOPK = {fuel: '⛽', charging_station: '🔌', cafe: '☕', fast_food: '🍔', restaurant: '🍽', toilets: '🚻', rest_area: '🅿️', services: '🅿️'};
+const stopsHtml = (items, sel, dep, off) => {
+  const groups = new Map();
+  items.forEach(p => { const [i] = nearestIdx(sel.r, p.lat, p.lon); let s = sel.rows[0]; sel.rows.forEach(x => { if (x.s.i <= i) s = x; }); const g = groups.get(s.s.name) || {x: s, list: []}; g.list.push(p); groups.set(s.s.name, g); });
+  const ord = ['fuel', 'charging_station', 'rest_area', 'services', 'toilets', 'cafe', 'fast_food', 'restaurant'];
+  const out = [...groups.values()].sort((a, b) => a.x.s.i - b.x.s.i).map(g => `<div class="stopgrp"><b>Near ${esc(g.x.s.name)} · ~${fmtE(g.x.eta, g.x.w ? g.x.w.off : off)}</b>${g.list.sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k)).slice(0, 14).map(p => `<a href="${gmAt(p.lat, p.lon)}" target="_blank" rel="noopener">${STOPK[p.k] || '•'} ${esc(p.name)}</a>`).join('')}</div>`);
+  return out.length ? out.join('') + '<p class="note">From OpenStreetMap; hours not checked. Tap a stop to open it in Google Maps.</p>' : '<p class="note">No stops found near this route.</p>';
+};
+let map = null, mapLayer = null, leafletP = null, lastFit = '';
+const loadLeaflet = () => leafletP || (leafletP = new Promise((ok, no) => {
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; css.crossOrigin = ''; document.head.append(css);
+  const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.crossOrigin = ''; s.onload = () => ok(window.L); s.onerror = () => { leafletP = null; no(new Error('map library unavailable')); }; document.head.append(s);
+}));
+const HEX = {green: '#1e8e3e', yellow: '#d9a300', red: '#c5162a'};
+async function drawMap(d, E, cols, si) {
+  try {
+    const L = await loadLeaflet();
+    if ($('drives').hidden) return;
+    $('map').hidden = false;
+    if (!map) { map = L.map('map', {scrollWheelZoom: false}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap contributors'}).addTo(map); mapLayer = L.layerGroup().addTo(map); }
+    map.invalidateSize(); mapLayer.clearLayers();
+    E.forEach((e, i) => { if (i === si) return; L.polyline(e.r.g.map(p => [p[0], p[1]]), {color: HEX[cols[i]], weight: 5, opacity: 0.5}).bindTooltip('Route ' + e.r.n + ': ' + e.r.label).on('click', () => pickRoute(d, e.r.n)).addTo(mapLayer); });
+    const s = E[si];
+    L.polyline(s.r.g.map(p => [p[0], p[1]]), {color: HEX[cols[si]], weight: 7}).addTo(mapLayer);
+    s.rows.forEach(x => { if (x.s.gap) return; L.circleMarker([x.s.lat, x.s.lon], {radius: x.s.end ? 7 : 5, color: '#fff', weight: 2, fillColor: x.h.lvl === 'sev' ? '#c5162a' : x.h.lvl === 'cau' ? '#d9a300' : '#12343b', fillOpacity: 1}).bindTooltip(x.s.name).addTo(mapLayer); });
+    s.evs.forEach(e => { const p = s.r.g[e.on[s.r.id]]; L.circleMarker([p[0], p[1]], {radius: 8, color: '#000', weight: 1, fillColor: e.sev === 'sev' ? '#c5162a' : '#f2b705', fillOpacity: 1}).bindTooltip(e.road + ': ' + e.type).addTo(mapLayer); });
+    if (D.live) L.circleMarker([D.live.lat, D.live.lon], {radius: 9, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1}).bindTooltip('You').addTo(mapLayer);
+    const fk = d.key + E.length;
+    if (fk !== lastFit) { map.fitBounds(L.latLngBounds(E.flatMap(e => [[e.r.g[0][0], e.r.g[0][1]], ...e.r.g.filter((p, i) => i % 20 === 0).map(p => [p[0], p[1]])])), {padding: [24, 24]}); lastFit = fk; }
+  } catch (e) { $('map').hidden = true; }
+}
+const pickRoute = (d, n) => { trip.plan[d.key] = n; saveTrips(); renderDrive(); };
+
+/* ================= places ================= */
+const CATS = [['eat', '🍽 Eat'], ['grocery', '🛒 Groceries'], ['sights', '📸 Sights'], ['outdoors', '🌲 Outdoors'], ['essentials', '⛽ Essentials'], ['saved', '★ Saved']];
+const catOf = t => {
+  const a = t.amenity, s = t.shop;
+  if (/^(restaurant|cafe|fast_food|pub|bar|ice_cream|food_court)$/.test(a) || s === 'bakery') return 'eat';
+  if (/^(supermarket|convenience|greengrocer|alcohol|butcher|deli)$/.test(s)) return 'grocery';
+  if (/^(fuel|pharmacy|hospital|clinic|charging_station|atm|toilets)$/.test(a)) return 'essentials';
+  if (t.leisure || t.highway === 'trailhead' || t.route || t.tourism === 'picnic_site') return 'outdoors';
+  if (t.tourism || t.historic || t.natural) return 'sights';
+  return null;
+};
+const subOf = (t, cat) => cat === 'eat' ? (t.cuisine ? human(t.cuisine.split(';')[0]) : human(t.amenity || t.shop)) : human(t.shop || t.tourism || t.historic || t.natural || t.leisure || (t.highway === 'trailhead' ? 'trailhead' : '') || (t.route ? t.route + ' route' : '') || t.amenity);
+const pq = (R, la, lo) => { const A = `(around:${R},${la},${lo})`; return `[out:json][timeout:50];
+(nwr${A}[amenity~"^(restaurant|cafe|fast_food|pub|bar|ice_cream|food_court)$"][name];nwr${A}[shop=bakery][name];)->.a;.a out center 300;
+nwr${A}[shop~"^(supermarket|convenience|greengrocer|alcohol|butcher|deli)$"]->.b;.b out center 120;
+(nwr${A}[tourism~"^(attraction|viewpoint|museum|gallery|zoo|aquarium|theme_park)$"];nwr${A}[historic~"^(monument|castle|ruins|archaeological_site|fort|ship)$"][name];nwr${A}[natural~"^(peak|waterfall|hot_spring|beach|cave_entrance|glacier)$"][name];)->.c;.c out center 200;
+(nwr${A}[leisure~"^(park|nature_reserve|ice_rink|sports_centre|water_park|golf_course)$"][name];nwr${A}[highway=trailhead];nwr${A}[tourism=picnic_site];relation${A}[route~"^(hiking|foot|ski|snowshoe)$"][name];)->.d;.d out center 200;
+nwr${A}[amenity~"^(fuel|pharmacy|hospital|clinic|charging_station|atm|toilets)$"]->.e;.e out center 150;`; };
+const anchors = () => sorted(trip).map(s => ({id: s.id, label: stayLabel(s), p: s.place})).concat(trip.dayTrips.filter(d => d.place).map(d => ({id: 'x' + d.id, label: d.place.name + ' (day trip)', p: d.place})));
+const P = {near: null, cat: 'eat', q: '', sub: '', n: 60, busy: false, err: ''};
+async function loadPlaces(force) {
+  const A = anchors().find(a => a.id === P.near); if (!A) return;
+  const rad = +$('pRad').value, c = (cache.p || {})[A.id];
+  if (!force && c && c.rad === rad && Date.now() - c.at < 7 * 864e5) return;
+  P.busy = true; P.err = ''; renderPlaces();
+  try {
+    const j = await overpass(pq(rad, A.p.lat.toFixed(5), A.p.lon.toFixed(5)));
+    const seen = new Set(), items = [];
+    (j.elements || []).forEach(e => {
+      const t = e.tags || {}, cat = catOf(t); if (!cat) return;
+      const id = e.type[0] + e.id; if (seen.has(id)) return; seen.add(id);
+      const lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; if (lat == null) return;
+      const sub = subOf(t, cat), name = t['name:en'] || t.name || t.brand || t.operator || cap(sub);
+      items.push({id, cat, sub, name, lat: +lat.toFixed(5), lon: +lon.toFixed(5), d: Math.round(hav(A.p.lat, A.p.lon, lat, lon) * 10) / 10, web: t.website || t['contact:website'] || '', menu: t['website:menu'] || '', phone: t.phone || t['contact:phone'] || '', hours: t.opening_hours || '', addr: [t['addr:housenumber'], t['addr:street'], t['addr:city']].filter(Boolean).join(' '), city: t['addr:city'] || ''});
+    });
+    items.sort((a, b) => a.d - b.d);
+    cache.p = Object.assign({}, cache.p, {[A.id]: {at: Date.now(), rad, items}}); saveC();
+  } catch (e) { P.err = 'Couldn\'t load places: ' + e.message + '. Try again in a minute.'; }
+  P.busy = false; renderPlaces();
+}
+function renderPlaces() {
+  const As = anchors();
+  if (!As.length) { $('pList').innerHTML = `<div class="card empty"><p>Add a stay first.</p><a class="book" href="#trip">Set up trip</a></div>`; $('pNear').innerHTML = ''; return; }
+  if (!As.some(a => a.id === P.near)) { const st = stayOn(trip, todayS()); P.near = st ? st.id : As[0].id; }
+  $('pNear').innerHTML = As.map(a => `<option value="${esc(a.id)}" ${a.id === P.near ? 'selected' : ''}>${esc(a.label)}</option>`).join('');
+  $('pCats').innerHTML = CATS.map(([k, l]) => `<button type="button" data-act="pcat" data-k="${k}" aria-pressed="${P.cat === k}">${l}${k === 'saved' ? ` (${trip.saved.length})` : ''}</button>`).join('');
+  const A = As.find(a => a.id === P.near), c = (cache.p || {})[A.id];
+  if (c && +$('pRad').value !== c.rad && !P.busy) $('pRad').value = String(c.rad);
+  let src = P.cat === 'saved' ? trip.saved : (c ? c.items.filter(p => p.cat === P.cat) : []);
+  const subs = [...new Set(src.map(p => p.sub).filter(Boolean))].sort();
+  $('pSub').innerHTML = `<option value="">All types</option>` + subs.map(s => `<option ${s === P.sub ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  if (P.sub && !subs.includes(P.sub)) P.sub = '';
+  const q = P.q.trim().toLowerCase();
+  src = src.filter(p => (!P.sub || p.sub === P.sub) && (!q || (p.name + ' ' + p.sub).toLowerCase().includes(q)));
+  $('pStatus').textContent = P.busy ? 'Loading places from OpenStreetMap…' : P.err || (P.cat === 'saved' ? `${src.length} saved` : c ? `${src.length} places within ${c.rad / 1000} km of ${A.label} · OpenStreetMap, loaded ${agoT(c.at)}. No star ratings: tap Reviews for Google.` : '');
+  const savedIds = new Set(trip.saved.map(p => p.id));
+  $('pList').innerHTML = src.slice(0, P.n).map(p => {
+    const from = As.find(a => a.id === (p.near || P.near)) || A;
+    const rq = encodeURIComponent(p.name + ' ' + (p.city || p.addr || ''));
+    return `<div class="pl"><h3><span>${esc(p.name)}</span><button type="button" class="star" data-act="save" data-id="${esc(p.id)}" aria-pressed="${savedIds.has(p.id)}" aria-label="${savedIds.has(p.id) ? 'Remove from saved' : 'Save'}">${savedIds.has(p.id) ? '★' : '☆'}</button></h3><p>${esc(cap(p.sub))} · ${p.d} km${P.cat === 'saved' ? ' from ' + esc(from.label) : ''}</p>${p.hours ? `<p>🕒 ${esc(p.hours)}</p>` : ''}${p.addr ? `<p>${esc(p.addr)}</p>` : ''}<div class="links">${safeUrl(p.web) ? `<a href="${esc(safeUrl(p.web))}" target="_blank" rel="noopener">Website</a>` : ''}${safeUrl(p.menu) ? `<a href="${esc(safeUrl(p.menu))}" target="_blank" rel="noopener">Menu</a>` : ''}${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">Call</a>` : ''}<a href="${gmDir(from.p, p)}" target="_blank" rel="noopener">Directions</a><a href="https://www.google.com/maps/search/?api=1&query=${rq}" target="_blank" rel="noopener">Reviews</a></div></div>`;
+  }).join('') || (P.busy ? '' : `<p class="note">${P.cat === 'saved' ? 'Tap ☆ on a place to save it here.' : c ? 'Nothing found. Try a bigger radius.' : ''}</p>`);
+  $('pMore').hidden = src.length <= P.n;
+  if (P.cat !== 'saved' && !c && !P.busy && !P.err) loadPlaces();
+}
+
+/* ================= lists ================= */
+const refItems = ref => { const [k, id] = [ref[0], ref.slice(2)]; if (k === 'L') { const l = trip.lists.find(x => x.id === id); return l && l.items; } const s = trip.stays.find(x => x.id === id); return s && s.checklist; };
+const listBlock = (ref, name, items, extra) => {
+  const n = items.length, dn = items.filter(i => i.done).length;
+  return `<div class="card"><div class="lhead"><h3>${esc(name)}</h3><span class="sumline">${n ? (dn === n ? '✓ All done' : `${dn} of ${n} done`) : 'Empty'}</span></div><ul class="colist">${items.map(it => `<li><label class="${it.done ? 'done' : ''}"><input type="checkbox" data-act="tick" data-ref="${ref}" data-id="${it.id}" ${it.done ? 'checked' : ''}><span>${esc(it.txt)}</span></label><button type="button" class="x" data-act="rmitem" data-ref="${ref}" data-id="${it.id}" aria-label="Remove ${esc(it.txt)}">×</button></li>`).join('')}</ul><form class="addrow two" data-form="additem" data-ref="${ref}"><input name="txt" placeholder="Add an item" aria-label="Add to ${esc(name)}" required autocomplete="off"><button>Add</button></form><div class="btns small" style="margin-top:8px"><button type="button" data-act="copylist" data-ref="${ref}">Copy as text</button><button type="button" data-act="clearticks" data-ref="${ref}">Clear ticks</button>${extra || ''}</div></div>`;
+};
+function renderLists() {
+  let h = '<h2>Lists</h2>';
+  h += trip.lists.map(l => listBlock('L:' + l.id, l.name, l.items, `<button type="button" class="danger" data-act="dellist" data-id="${l.id}">Delete list</button>`)).join('');
+  h += `<form class="card addrow two" data-form="newlist"><input name="name" placeholder="New list, e.g. Meals or Gear" aria-label="New list name" required><button>+ Add list</button></form>`;
+  const S = sorted(trip);
+  if (S.length) h += '<h2 style="margin-top:24px">Check-out checklists</h2>' + S.map(s => listBlock('C:' + s.id, `${stayLabel(s)} · ${fmtD(s.outD)}, ${fmtHM(s.outT)}`, s.checklist || [])).join('');
+  h += `<h2 style="margin-top:24px">Saved places</h2>` + (trip.saved.length ? `<div class="card"><ul class="colist">${trip.saved.map(p => `<li><span style="padding:10px 0"><b>${esc(p.name)}</b> <span class="note">${esc(cap(p.sub))}</span></span><button type="button" class="x" data-act="save" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul></div>` : '<p class="note">Tap ☆ on any place in Places to save it.</p>');
+  $('listsBody').innerHTML = h;
+}
+
+/* ================= plan (itinerary) ================= */
+let editItem = null, swTry = 0;
+const ensureStayWx = async () => {
+  const S = sorted(trip); if (!S.length) return;
+  const [a, b] = range(trip), t = todayS();
+  const s0 = a > addD(t, -2) ? a : addD(t, -2), s1 = b < addD(t, 15) ? b : addD(t, 15);
+  const sig = S.map(s => s.id + s.place.lat + s.place.lon).join('|') + s0 + s1;
+  const c = cache.sw;
+  if (c && c.sig === sig && Date.now() - c.at < 3 * 3600e3) return;
+  if (s0 > s1 || Date.now() - swTry < 60e3) return;
+  swTry = Date.now();
+  try {
+    let j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${S.map(s => s.place.lat).join(',')}&longitude=${S.map(s => s.place.lon).join(',')}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunrise,sunset&timezone=auto&start_date=${s0}&end_date=${s1}`, 20000);
+    if (!Array.isArray(j)) j = [j];
+    const by = {};
+    j.forEach((w, i) => { const dd = w.daily || {}, days = {}; (dd.time || []).forEach((x, k) => { days[x] = {code: dd.weather_code[k], hi: dd.temperature_2m_max[k], lo: dd.temperature_2m_min[k], pr: dd.precipitation_sum[k], sn: dd.snowfall_sum[k], gu: dd.wind_gusts_10m_max[k], sr: (dd.sunrise[k] || '').slice(11), ss: (dd.sunset[k] || '').slice(11)}; }); by[S[i].id] = days; });
+    cache.sw = {at: Date.now(), sig, by}; saveC();
+    if (!$('plan').hidden) renderPlan();
+  } catch (e) {}
+};
+function renderPlan() {
+  const S = sorted(trip);
+  if (!trip.home || !S.length) { $('planBody').innerHTML = `<div class="card empty"><h2>Set up this trip</h2><p>Add where you're starting from and where you're staying. You can add as many stays as you like.</p><a class="book" href="#trip">Set up trip</a></div>`; return; }
+  const [a, b] = range(trip), DL = drives(trip), today = todayS(), rc = cache.r || {};
+  let h = '<h2>Plan</h2>';
+  h += S.map((s, i) => `<div class="card stay"><h3>${S.length > 1 ? `Stay ${i + 1}: ` : ''}${esc(stayLabel(s))}</h3><p>${esc(s.place.addr || s.place.name)}</p><p>${fmtD(s.inD)}, from ${fmtHM(s.inT)} → ${fmtD(s.outD)}, by ${fmtHM(s.outT)} · ${Math.round((dU(s.outD) - dU(s.inD)) / 864e5)} nights</p>${s.notes ? `<p>${esc(s.notes)}</p>` : ''}<div class="links"><a href="${gmAt(s.place.lat, s.place.lon)}" target="_blank" rel="noopener">Map</a>${safeUrl(s.link) ? `<a href="${esc(safeUrl(s.link))}" target="_blank" rel="noopener">Booking / host</a>` : ''}<a href="#places" data-act="placesnear" data-id="${s.id}">Places nearby</a></div></div>`).join('');
+  for (let dd = a; dd && dd <= b; dd = addD(dd, 1)) {
+    const night = stayOn(trip, dd), leaving = S.filter(s => s.outD === dd), arriving = S.filter(s => s.inD === dd);
+    const rows = [];
+    DL.filter(d => d.date === dd).forEach(d => { const rs = rc[d.pair] && rc[d.pair].routes, r = rs && rs[Math.min((trip.plan[d.key] || 1) - 1, rs.length - 1)]; const m = depMin(d); rows.push({m, h: `<b>${d.kind === 'day' ? 'Day trip' : 'Drive'}:</b> ${esc(d.from.label)} → ${esc(d.to.label)}${r ? ` · ${durS(r.dur)} (${esc(r.label)}), arrive ~${fmtM(m + r.dur / 60)}` : ''} <a href="#drives" data-act="opendrive" data-k="${esc(d.key)}">Route & weather</a>`}); });
+    leaving.forEach(s => rows.push({m: hm(s.outT) - 1, h: `<b>Check out</b> of ${esc(stayLabel(s))} by ${fmtHM(s.outT)}`}));
+    arriving.forEach(s => rows.push({m: hm(s.inT), h: `<b>Check in</b> at ${esc(stayLabel(s))} from ${fmtHM(s.inT)}`}));
+    (trip.items[dd] || []).forEach(it => rows.push({m: it.t ? hm(it.t) : 1e4, it}));
+    rows.sort((x, y) => x.m - y.m);
+    const ws = night || leaving[0], wd = ws && cache.sw && cache.sw.by[ws.id] && cache.sw.by[ws.id][dd];
+    const wl = wd ? `${WMO(wd.code)[0]} ${WMO(wd.code)[1]} at ${esc(stayLabel(ws))}: ${Math.round(wd.lo)}° to ${Math.round(wd.hi)}°C${wd.sn > 0 ? `, snow ${wd.sn} cm` : wd.pr > 0 ? `, rain ${wd.pr} mm` : ''}${wd.gu >= 50 ? `, gusts ${Math.round(wd.gu)} km/h` : ''} · ☀ ${fmtHM(wd.sr)}–${fmtHM(wd.ss)}` : '';
+    h += `<details class="card day fold" ${dd === today || (today < a && dd === a) ? 'open' : ''}><summary><span class="d">${fmtD(dd, {weekday: 'long'})}</span><h3>${night ? 'Night at ' + esc(stayLabel(night)) : leaving.length ? 'Heading ' + (DL.some(d => d.date === dd && d.kind === 'home') ? 'home' : 'on') : 'Travel day'}</h3></summary>${wl ? `<p class="wxline">${wl}</p>` : ''}<ol>${rows.map(r => {
+      if (!r.it) return `<li><span>${r.m < 1440 ? fmtM(r.m + (r.h.startsWith('<b>Check out') ? 1 : 0)) : ''}</span><div>${r.h}</div></li>`;
+      const it = r.it;
+      if (editItem === it.id) return `<li><span></span><form class="addrow" data-form="saveitem" data-date="${dd}" data-id="${it.id}"><input type="time" name="t" value="${esc(it.t || '')}" aria-label="Time"><input name="txt" value="${esc(it.txt)}" aria-label="Plan item" required><button>Save</button></form></li>`;
+      return `<li><span>${it.t ? fmtHM(it.t) : 'Any time'}</span><div>${esc(it.txt)}<span class="act"><button type="button" data-act="edititem" data-id="${it.id}">Edit</button><button type="button" data-act="rmplan" data-date="${dd}" data-id="${it.id}">Remove</button></span></div></li>`;
+    }).join('')}</ol><form class="addrow" data-form="addplan" data-date="${dd}"><input type="time" name="t" aria-label="Time (optional)"><input name="txt" placeholder="Add to this day" aria-label="Add to ${fmtD(dd)}" required autocomplete="off"><button>Add</button></form>${leaving.map(s => `<details class="fold" style="margin-top:12px"><summary><b>Check-out checklist: ${esc(stayLabel(s))}</b><span class="sumline">${(s.checklist || []).filter(i => i.done).length} of ${(s.checklist || []).length} done</span></summary>${listBlock('C:' + s.id, 'Before you leave', s.checklist || [])}</details>`).join('')}</details>`;
+  }
+  $('planBody').innerHTML = h;
+  ensureStayWx();
+}
+
+/* ================= trip setup ================= */
+let draft = null, ppRes = {}, setupMsg = '';
+const newStay = prev => { const inD = prev ? prev.outD : addD(todayS(), 7); return {id: uid(), name: '', place: null, inD, inT: '16:00', outD: addD(inD, 2), outT: '10:00', link: '', notes: '', checklist: null}; };
+const placePicker = (key, p, label, hint) => `<div class="pp"><span class="lbl">${esc(label)}</span>${p ? `<div class="ppcur"><b>${esc(p.name)}</b><span>${esc(p.addr || '')}</span></div>` : ''}<div class="pprow"><input type="search" data-ppq="${esc(key)}" placeholder="${p ? 'Change: ' : ''}search a place or address" aria-label="${esc(label)}" autocomplete="off"><button type="button" data-act="ppsearch" data-k="${esc(key)}">Search</button></div><div class="ppres">${(ppRes[key] || []).map((r, i) => r.err ? `<p class="err">${esc(r.err)}</p>` : `<button type="button" data-act="pppick" data-k="${esc(key)}" data-i="${i}"><b>${esc(r.name)}</b>${esc(r.addr)}</button>`).join('')}</div>${hint ? `<p class="note">${esc(hint)}</p>` : ''}</div>`;
+function renderSetup() {
+  if (!draft) draft = JSON.parse(JSON.stringify(trip));
+  const isNew = !trips.some(t => t.id === draft.id);
+  const S = draft.stays;
+  let h = `<h2>${isNew ? 'New trip' : 'Edit trip'}</h2><div class="card"><div class="fgrid"><label class="fl" style="grid-column:1/-1">Trip name<input data-df="name" value="${esc(draft.name)}" placeholder="e.g. Okanagan long weekend"></label><label class="fl">People<input type="number" min="1" max="99" data-df="people" value="${esc(draft.people)}"></label></div>${placePicker('home', draft.home, 'Starting from (and returning to)', 'A town or neighbourhood is enough. What you type is sent to the map search, so you don\'t need your exact home address.')}</div>`;
+  h += S.map((s, i) => `<div class="card stay"><div class="lhead"><h3>Stay ${i + 1}</h3><button type="button" class="danger" data-act="rmstay" data-id="${s.id}">Remove</button></div><label class="fl">Name<input data-sf="${s.id}|name" value="${esc(s.name)}" placeholder="e.g. Woodhaven #12"></label>${placePicker('st:' + s.id, s.place, 'Address or place')}<div class="fgrid"><label class="fl">Check-in date<input type="date" data-sf="${s.id}|inD" value="${esc(s.inD)}"></label><label class="fl">Check-in from<input type="time" data-sf="${s.id}|inT" value="${esc(s.inT)}"></label><label class="fl">Check-out date<input type="date" data-sf="${s.id}|outD" value="${esc(s.outD)}"></label><label class="fl">Check-out by<input type="time" data-sf="${s.id}|outT" value="${esc(s.outT)}"></label></div><label class="fl" style="margin-top:8px">Booking or host link (optional)<input type="url" data-sf="${s.id}|link" value="${esc(s.link)}" placeholder="https://"></label><label class="fl" style="margin-top:8px">Notes (optional)<input data-sf="${s.id}|notes" value="${esc(s.notes)}" placeholder="Booking number, door code hint, host phone"></label></div>`).join('');
+  h += `<p class="btns"><button type="button" data-act="addstay">+ Add a stay</button></p>`;
+  h += `<h3 style="margin:18px 0 8px">Day trips (optional)</h3><p class="note">A drive out and back from where you're staying that night, like a park or a nearby town.</p>`;
+  h += draft.dayTrips.map((d, i) => `<div class="card"><div class="lhead"><h3>Day trip ${i + 1}</h3><button type="button" class="danger" data-act="rmday" data-id="${d.id}">Remove</button></div><label class="fl">Date<input type="date" data-tf="${d.id}|date" value="${esc(d.date || '')}"></label>${placePicker('dt:' + d.id, d.place, 'Destination')}</div>`).join('');
+  h += `<p class="btns"><button type="button" data-act="addday">+ Add a day trip</button></p>`;
+  h += `<div id="setupMsg">${setupMsg}</div><p class="btns" style="margin-top:16px"><button type="button" class="book" data-act="savetrip">${isNew ? 'Create trip' : 'Save changes'}</button><button type="button" data-act="canceltrip">Cancel</button></p>`;
+  $('tripBody').innerHTML = h;
+}
+const checkDraft = t => {
+  const err = [], warn = [];
+  if (!t.name.trim()) err.push('Give the trip a name.');
+  if (!t.home) err.push('Pick where you\'re starting from.');
+  if (!t.stays.length) err.push('Add at least one stay.');
+  t.stays.forEach((s, i) => { const n = `Stay ${i + 1}`; if (!s.place) err.push(`${n}: pick the address.`); if (!s.inD || !s.outD) err.push(`${n}: add both dates.`); else if (s.outD <= s.inD) err.push(`${n}: check-out must be after check-in.`); });
+  if (!err.length) {
+    const S = t.stays.slice().sort((a, b) => a.inD.localeCompare(b.inD));
+    for (let i = 0; i < S.length - 1; i++) { if (S[i + 1].inD < S[i].outD) err.push(`${S[i].name || 'Stay'} and ${S[i + 1].name || 'the next stay'} overlap.`); else if (S[i + 1].inD > S[i].outD) warn.push(`No stay booked for the night${(dU(S[i + 1].inD) - dU(S[i].outD)) / 864e5 > 1 ? 's' : ''} from ${fmtD(S[i].outD)} to ${fmtD(S[i + 1].inD)}.`); }
+    t.dayTrips.forEach((d, i) => { if (!d.place || !d.date) err.push(`Day trip ${i + 1}: add a date and destination, or remove it.`); });
+  }
+  return {err, warn};
+};
+const setPlace = (key, p) => {
+  if (key === 'home') draft.home = p;
+  else if (key.startsWith('st:')) { const s = draft.stays.find(x => x.id === key.slice(3)); if (s) { s.place = p; if (!s.name) s.name = p.name; } }
+  else if (key.startsWith('dt:')) { const d = draft.dayTrips.find(x => x.id === key.slice(3)); if (d) d.place = p; }
+};
+
+/* ================= header & tabs ================= */
+function renderHead() {
+  $('tName').textContent = trip.name || 'New trip';
+  const [a, b] = range(trip), S = sorted(trip);
+  $('tSub').textContent = a ? `${fmtD(a)} – ${fmtD(b)}, ${b.slice(0, 4)}` + (trip.home ? ` · from ${trip.home.name}` : '') : 'Not set up yet';
+  const nights = a ? Math.round((dU(b) - dU(a)) / 864e5) : 0;
+  $('tFacts').innerHTML = a ? `<div><b>${nights}</b>night${nights === 1 ? '' : 's'}</div><div><b>${S.length}</b>stay${S.length === 1 ? '' : 's'}</div><div><b>${drives(trip).length}</b>drives</div><div><b>${trip.people || 1}</b>people</div>` : '';
+  document.title = (trip.name || 'Trip') + ' · Road trip planner';
+}
+const TABS = ['plan', 'drives', 'places', 'lists', 'trip'];
+function show() {
+  let h = location.hash.slice(1);
+  if (h.startsWith('t=')) return;
+  if (!TABS.includes(h)) h = 'plan';
+  TABS.forEach(t => { $(t).hidden = t !== h; });
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.tab === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (h !== 'trip') { draft = null; ppRes = {}; setupMsg = ''; }
+  if (h === 'plan') renderPlan();
+  else if (h === 'drives') { if (D.forKey && D.forKey === D.key && D.routes && !D.busy) { renderDrive(); if (D.wx && Date.now() - D.wx.at > 45 * 60e3) loadDrive(); } else if (!D.busy) loadDrive(); }
+  else if (h === 'places') renderPlaces();
+  else if (h === 'lists') renderLists();
+  else if (h === 'trip') renderSetup();
+}
+const switchTrip = t => { trip = t; saveTrips(); loadC(); D.key = null; D.forKey = null; D.routes = null; D.live = null; P.near = null; renderHead(); show(); };
+const renderAll = () => { renderHead(); show(); };
+
+/* ================= sharing ================= */
+const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const enc = async obj => { const s = JSON.stringify(obj); if (window.CompressionStream) { const buf = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z' + b64u(new Uint8Array(buf)); } return 'j' + b64u(new TextEncoder().encode(s)); };
+const dec = async str => { const bin = atob(str.slice(1).replace(/-/g, '+').replace(/_/g, '/')), u8 = Uint8Array.from(bin, c => c.charCodeAt(0)); if (str[0] === 'z') return JSON.parse(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); return JSON.parse(new TextDecoder().decode(u8)); };
+const validTrip = t => t && typeof t === 'object' && typeof t.id === 'string' && Array.isArray(t.stays) && t.stays.every(s => s && typeof s.id === 'string' && (!s.place || (isFinite(s.place.lat) && isFinite(s.place.lon))));
+const importTrip = t => {
+  if (!validTrip(t)) { alert('That doesn\'t look like a trip file.'); return; }
+  fixTrip(t);
+  const i = trips.findIndex(x => x.id === t.id);
+  if (i >= 0) { if (!confirm(`You already have "${trips[i].name}". Replace it with the shared version?`)) { t.id = uid(); t.name += ' (copy)'; trips.push(t); } else trips[i] = t; }
+  else trips.push(t);
+  switchTrip(t); location.hash = 'plan';
+};
+
+/* ================= events ================= */
+const ACT = {
+  ppsearch: async b => {
+    const k = b.dataset.k, inp = document.querySelector(`[data-ppq="${CSS.escape(k)}"]`), q = inp && inp.value.trim(); if (!q) { inp && inp.focus(); return; }
+    b.disabled = true; b.textContent = 'Searching…';
+    let bias = null;
+    if (k === 'via') { const d = drives(trip).find(x => x.key === D.key); bias = d && d.from.p; }
+    else if (k.startsWith('dt:') && draft) { const dt = draft.dayTrips.find(x => x.id === k.slice(3)), st = dt && draft.stays.find(s => s.place && dt.date >= s.inD && dt.date < s.outD); bias = st ? st.place : null; }
+    try { const r = await geocode(q, bias); ppRes[k] = r.length ? r : [{err: 'No matches. Try adding the town or province.'}]; } catch (e) { ppRes[k] = [{err: 'Search failed: ' + e.message}]; }
+    if (k === 'via') renderDrive(); else renderSetup();
+    const again = document.querySelector(`[data-ppq="${CSS.escape(k)}"]`); if (again) again.value = q;
+  },
+  pppick: b => {
+    const k = b.dataset.k, p = (ppRes[k] || [])[+b.dataset.i]; if (!p) return; delete ppRes[k];
+    if (k === 'via') { const d = drives(trip).find(x => x.key === D.key); if (!d) return; (trip.vias[d.pair] = trip.vias[d.pair] || []).push({name: p.name, lat: p.lat, lon: p.lon}); saveTrips(); loadDrive(); return; }
+    setPlace(k, p); renderSetup();
+  },
+  rmvia: b => { const d = drives(trip).find(x => x.key === D.key); if (!d) return; (trip.vias[d.pair] || []).splice(+b.dataset.i, 1); saveTrips(); loadDrive(); },
+  addstay: () => { const S = draft.stays.slice().sort((a, b) => a.inD.localeCompare(b.inD)); draft.stays.push(newStay(S.at(-1))); renderSetup(); },
+  rmstay: b => { if (!confirm('Remove this stay?')) return; draft.stays = draft.stays.filter(s => s.id !== b.dataset.id); renderSetup(); },
+  addday: () => { const s = draft.stays[0]; draft.dayTrips.push({id: uid(), date: s ? addD(s.inD, 1) : '', place: null}); renderSetup(); },
+  rmday: b => { draft.dayTrips = draft.dayTrips.filter(d => d.id !== b.dataset.id); renderSetup(); },
+  savetrip: () => {
+    draft.name = draft.name.trim(); const {err, warn} = checkDraft(draft);
+    if (err.length) { setupMsg = `<div class="al sev">${err.map(esc).join('<br>')}</div>`; renderSetup(); $('setupMsg').scrollIntoView({block: 'center'}); return; }
+    draft.stays.forEach(s => { if (!s.checklist) s.checklist = mkList(CO_GENERIC(s.outT)); });
+    const i = trips.findIndex(t => t.id === draft.id);
+    if (i >= 0) trips[i] = draft; else trips.push(draft);
+    const t = draft; draft = null; setupMsg = '';
+    switchTrip(t);
+    if (warn.length) alert(warn.join('\n'));
+    location.hash = 'plan';
+  },
+  canceltrip: () => { draft = null; setupMsg = ''; location.hash = 'plan'; },
+  newtrip: () => { $('tripDlg').close(); draft = blankTrip(); draft.stays.push(newStay(null)); ppRes = {}; setupMsg = ''; if (location.hash === '#trip') renderSetup(); else { location.hash = 'trip'; } setTimeout(() => { if (!draft) { draft = blankTrip(); draft.stays.push(newStay(null)); } renderSetup(); }, 0); },
+  duptrip: () => { const t = JSON.parse(JSON.stringify(trip)); t.id = uid(); t.name = trip.name + ' (copy)'; t.created = Date.now(); trips.push(t); $('tripDlg').close(); switchTrip(t); },
+  deltrip: () => { if (!confirm(`Delete "${trip.name}" from this phone? This can't be undone.`)) return; LS.del('tp_c_' + trip.id); trips = trips.filter(t => t.id !== trip.id); $('tripDlg').close(); if (!trips.length) { const t = blankTrip(); t.name = 'My trip'; trips.push(t); } switchTrip(trips[0]); },
+  closedlg: () => $('tripDlg').close(),
+  opentrip: b => { const t = trips.find(x => x.id === b.dataset.id); $('tripDlg').close(); if (t && t !== trip) switchTrip(t); },
+  share: async () => {
+    const url = location.origin + location.pathname + '#t=' + await enc(trip);
+    try { if (navigator.share) { await navigator.share({title: trip.name, text: 'Our trip plan: ' + trip.name, url}); $('shareOut').textContent = 'Shared.'; return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); $('shareOut').textContent = 'Link copied. Paste it to your group.'; } catch (e) { $('shareOut').innerHTML = `Copy this link: <input readonly value="${esc(url)}">`; }
+  },
+  export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(trip, null, 1)], {type: 'application/json'})); a.download = (trip.name || 'trip').replace(/[^\w-]+/g, '-').toLowerCase() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+  import: () => $('impFile').click(),
+  pick: b => { const d = drives(trip).find(x => x.key === D.key); if (d) pickRoute(d, +b.dataset.n); },
+  usebest: b => { const d = drives(trip).find(x => x.key === D.key); if (!d) return; trip.dep[d.key] = +b.dataset.m; trip.plan[d.key] = +b.dataset.n; saveTrips(); renderDrive(); },
+  setdep: b => { const d = drives(trip).find(x => x.key === D.key); if (!d) return; trip.dep[d.key] = +b.dataset.m; saveTrips(); D.live = null; renderDrive(); $('tlHead').scrollIntoView({behavior: 'smooth', block: 'start'}); },
+  where: () => ACT.whereGo(),
+  whereGo: () => {
+    if (!navigator.geolocation) { alert('Location isn\'t available on this device.'); return; }
+    const d = drives(trip).find(x => x.key === D.key); if (!d || !D.routes) return;
+    $('whereBtn').textContent = '📍 Locating…';
+    navigator.geolocation.getCurrentPosition(p => {
+      $('whereBtn').textContent = '📍 Where am I?';
+      const n = Math.min(Math.max(0, (trip.plan[d.key] || 1) - 1), D.routes.length - 1), r = D.routes[n];
+      const [i, dist] = nearestIdx(r, p.coords.latitude, p.coords.longitude);
+      D.live = {lat: p.coords.latitude, lon: p.coords.longitude, at: Date.now(), i, dist, rid: r.id};
+      renderDrive(); $('liveBox').scrollIntoView({behavior: 'smooth', block: 'start'});
+    }, e => { $('whereBtn').textContent = '📍 Where am I?'; alert(e.code === 1 ? 'Location permission is off for this site. Allow it in the browser settings to use this.' : 'Couldn\'t get your location. Try again outside or in a minute.'); }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 60000});
+  },
+  liveoff: () => { D.live = null; renderDrive(); },
+  stops: async b => {
+    const d = drives(trip).find(x => x.key === D.key); if (!d || !D.routes) return;
+    const r = D.routes[Math.min(Math.max(0, (trip.plan[d.key] || 1) - 1), D.routes.length - 1)];
+    b.disabled = true; b.textContent = 'Searching…';
+    try {
+      const line = lineOf(r, 150);
+      const j = await overpass(`[out:json][timeout:50];(nwr(around:700,${line})[amenity~"^(fuel|fast_food|cafe|restaurant|toilets|charging_station)$"];nwr(around:700,${line})[highway~"^(rest_area|services)$"];);out center 400;`);
+      const items = (j.elements || []).map(e => { const t = e.tags || {}, k = t.amenity || t.highway, lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; return lat == null ? null : {k, name: t.brand || t.name || cap(human(k)), lat: +lat.toFixed(5), lon: +lon.toFixed(5)}; }).filter(Boolean);
+      cache.st = Object.assign({}, cache.st, {[d.pair + '|' + r.id]: items}); saveC(); renderDrive(); $('stopsFold').open = true;
+    } catch (e) { b.disabled = false; b.textContent = 'Find stops'; alert('Couldn\'t load stops: ' + e.message); }
+  },
+  opendrive: b => { D.key = b.dataset.k; },
+  placesnear: b => { P.near = b.dataset.id; },
+  pcat: b => { P.cat = b.dataset.k; P.sub = ''; P.n = 60; renderPlaces(); },
+  save: b => {
+    const id = b.dataset.id, i = trip.saved.findIndex(p => p.id === id);
+    if (i >= 0) trip.saved.splice(i, 1);
+    else { const c = (cache.p || {})[P.near], p = c && c.items.find(x => x.id === id); if (p) trip.saved.push(Object.assign({}, p, {near: P.near})); }
+    saveTrips(); if (!$('places').hidden) renderPlaces(); else renderLists();
+  },
+  tick: b => { const it = (refItems(b.dataset.ref) || []).find(x => x.id === b.dataset.id); if (!it) return; it.done = b.checked; saveTrips(); rerender(); },
+  rmitem: b => { const arr = refItems(b.dataset.ref); if (!arr) return; const i = arr.findIndex(x => x.id === b.dataset.id); if (i >= 0) arr.splice(i, 1); saveTrips(); rerender(); },
+  clearticks: b => { (refItems(b.dataset.ref) || []).forEach(x => { x.done = false; }); saveTrips(); rerender(); },
+  copylist: async b => { const arr = refItems(b.dataset.ref) || []; const txt = arr.map(x => (x.done ? '☑ ' : '☐ ') + x.txt).join('\n'); try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch (e) { alert(txt); } },
+  dellist: b => { const l = trip.lists.find(x => x.id === b.dataset.id); if (!l || !confirm(`Delete the list "${l.name}"?`)) return; trip.lists = trip.lists.filter(x => x !== l); saveTrips(); renderLists(); },
+  edititem: b => { editItem = b.dataset.id; renderPlan(); const f = document.querySelector(`[data-form="saveitem"][data-id="${b.dataset.id}"] [name=txt]`); if (f) f.focus(); },
+  rmplan: b => { const arr = trip.items[b.dataset.date] || []; trip.items[b.dataset.date] = arr.filter(x => x.id !== b.dataset.id); saveTrips(); renderPlan(); }
+};
+const keepOpen = () => [...document.querySelectorAll('details[open]')].map(d => d.querySelector('summary') && d.querySelector('summary').textContent);
+const reopen = list => document.querySelectorAll('details').forEach(d => { const s = d.querySelector('summary'); if (s && list.includes(s.textContent.replace(/\d+ of \d+ done|✓ All done|Empty/, ''))) d.open = true; });
+const rerender = () => {
+  const open = keepOpen().map(t => t.replace(/\d+ of \d+ done|✓ All done|Empty/, ''));
+  const y = scrollY;
+  if (!$('plan').hidden) renderPlan(); else if (!$('lists').hidden) renderLists();
+  reopen(open); scrollTo(0, y);
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  if (b.tagName === 'BUTTON') e.preventDefault();
+  f(b, e);
+});
+document.addEventListener('submit', e => {
+  const f = e.target, k = f.dataset.form; if (!k) return; e.preventDefault();
+  const v = n => (f.elements[n] && f.elements[n].value || '').trim();
+  if (k === 'additem') { const arr = refItems(f.dataset.ref); if (arr && v('txt')) { arr.push({id: uid(), txt: v('txt'), done: false}); saveTrips(); rerender(); const again = document.querySelector(`[data-form="additem"][data-ref="${f.dataset.ref}"] input`); if (again) again.focus(); } }
+  else if (k === 'newlist') { if (v('name')) { trip.lists.push({id: uid(), name: v('name'), items: []}); saveTrips(); renderLists(); } }
+  else if (k === 'addplan') { if (v('txt')) { (trip.items[f.dataset.date] = trip.items[f.dataset.date] || []).push({id: uid(), t: v('t'), txt: v('txt')}); saveTrips(); rerender(); } }
+  else if (k === 'saveitem') { const it = (trip.items[f.dataset.date] || []).find(x => x.id === f.dataset.id); if (it) { it.t = v('t'); it.txt = v('txt') || it.txt; } editItem = null; saveTrips(); rerender(); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!draft) return;
+  if (el.dataset.df) draft[el.dataset.df] = el.dataset.df === 'people' ? Math.max(1, +el.value || 1) : el.value;
+  else if (el.dataset.sf) { const [id, f] = el.dataset.sf.split('|'), s = draft.stays.find(x => x.id === id); if (s) s[f] = el.value; }
+  else if (el.dataset.tf) { const [id, f] = el.dataset.tf.split('|'), d = draft.dayTrips.find(x => x.id === id); if (d) d[f] = el.value; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ppq != null) { e.preventDefault(); const b = e.target.parentElement.querySelector('[data-act=ppsearch]'); if (b) b.click(); } });
+$('dSel').addEventListener('change', e => { D.key = e.target.value; loadDrive(); });
+$('depSel').addEventListener('change', e => { const d = drives(trip).find(x => x.key === D.key); if (!d) return; trip.dep[d.key] = +e.target.value; D.live = null; saveTrips(); renderDrive(); });
+$('dRefresh').addEventListener('click', () => loadDrive(true));
+$('whereBtn').addEventListener('click', () => ACT.whereGo());
+$('pNear').addEventListener('change', e => { P.near = e.target.value; P.sub = ''; P.n = 60; renderPlaces(); });
+$('pRad').addEventListener('change', () => loadPlaces(true));
+$('pLoad').addEventListener('click', () => loadPlaces(true));
+$('pQ').addEventListener('input', e => { P.q = e.target.value; P.n = 60; renderPlaces(); });
+$('pSub').addEventListener('change', e => { P.sub = e.target.value; P.n = 60; renderPlaces(); });
+$('pMore').addEventListener('click', () => { P.n += 60; renderPlaces(); });
+$('tripBtn').addEventListener('click', () => {
+  $('tripList').innerHTML = trips.map(t => { const [a, b] = range(t); return `<button type="button" class="tripbtn" data-act="opentrip" data-id="${esc(t.id)}" aria-pressed="${t.id === trip.id}">${esc(t.name || 'Untitled trip')}<small>${a ? esc(fmtD(a) + ' – ' + fmtD(b) + ', ' + b.slice(0, 4)) : 'Not set up'} · ${sorted(t).length} stay${sorted(t).length === 1 ? '' : 's'}</small></button>`; }).join('');
+  $('shareOut').textContent = '';
+  $('tripDlg').showModal();
+});
+$('impFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { importTrip(JSON.parse(await f.text())); $('tripDlg').close(); } catch (er) { alert('Couldn\'t read that file.'); } });
+window.addEventListener('hashchange', show);
+window.addEventListener('resize', () => { if (map && !$('drives').hidden) map.invalidateSize(); });
+
+/* ================= start ================= */
+(async () => {
+  const h = location.hash;
+  if (h.startsWith('#t=')) {
+    history.replaceState(null, '', location.pathname + '#plan');
+    try { const t = await dec(h.slice(3)); if (confirm(`Add the shared trip "${t.name}" to this phone?`)) { importTrip(t); return; } } catch (e) { alert('That trip link is damaged or incomplete.'); }
+  }
+  saveTrips(); renderAll();
+})();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
