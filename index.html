@@ -292,24 +292,11 @@ const WMO = c => c == null ? ['', ''] : c === 0 ? ['☀️', 'Clear'] : c === 1 
 /* ================= trips ================= */
 const CO_GENERIC = outT => ['Dishes washed or in the dishwasher', 'Used towels where the host asks', 'Thermostat set to the host\'s away setting', 'All lights off', 'Windows and doors closed and locked', 'Garbage and recycling sorted as the host asks', 'Fridge emptied', 'Unit left tidy', 'Keys or lockbox returned', 'Out by ' + fmtHM(outT || '10:00')];
 const mkList = arr => arr.map(txt => ({id: uid(), txt, done: false}));
-const SEED = () => {
-  const lytton = {name: 'Lytton (Fraser Canyon, Hwy 1)', lat: 50.2316, lon: -121.5824}, lillooet = {name: 'Lillooet (Hwy 99)', lat: 50.6863, lon: -121.9364};
-  return {
-    id: 'sunpeaks-2026', name: 'Sun Peaks Christmas', people: 5, created: Date.now(),
-    home: {name: 'Vancouver', addr: 'Vancouver, British Columbia, Canada', lat: 49.2827, lon: -123.1207},
-    stays: [{id: 'woodhaven', name: 'Woodhaven #12', place: {name: 'Woodhaven', addr: '5035 Valley Drive, Sun Peaks, BC', lat: 50.8823, lon: -119.8651}, inD: '2026-12-24', inT: '16:00', outD: '2026-12-27', outT: '10:00', link: 'https://3peaksrentals.com', notes: '3 Peaks Rentals #488055',
-      checklist: mkList(['Dishes: run the dishwasher or wash by hand; put away if there\'s time', 'Towels: used ones in the bathtub or shower (no need to wash)', 'Sofa bed: used bedding on the sofa', 'Thermostat at 15°C (winter setting)', 'All lights off', 'Every window and door closed and locked', 'Garbage and recycling sorted, left INSIDE by the front entrance (wildlife)', 'Unit left in respectable shape', 'Out by 10:00 AM'])}],
-    dayTrips: [{id: 'bcwp', date: '2026-12-26', place: {name: 'BC Wildlife Park', addr: '9077 Dallas Drive, Kamloops, BC', lat: 50.6864, lon: -120.1447}}],
-    vias: {'home>woodhaven': [lytton, lillooet], 'woodhaven>home': [lytton, lillooet]},
-    items: {}, lists: [{id: uid(), name: 'Groceries', items: []}, {id: uid(), name: 'Packing', items: mkList(['Winter boots', 'Warm layers', 'Phone chargers', 'Chains or winter tires checked'])}],
-    saved: [], dep: {}, plan: {}
-  };
-};
 const blankTrip = () => ({id: uid(), name: '', people: 2, created: Date.now(), home: null, stays: [], dayTrips: [], vias: {}, items: {}, lists: [{id: uid(), name: 'Groceries', items: []}, {id: uid(), name: 'Packing', items: []}], saved: [], dep: {}, plan: {}});
 const fixTrip = t => { t.stays = Array.isArray(t.stays) ? t.stays : []; t.dayTrips = t.dayTrips || []; t.vias = t.vias || {}; t.items = t.items || {}; t.lists = t.lists || []; t.saved = t.saved || []; t.dep = t.dep || {}; t.plan = t.plan || {}; t.stays.forEach(s => { if (!s.checklist) s.checklist = mkList(CO_GENERIC(s.outT)); }); return t; };
 
 let trips = LS.get('tp_trips', null);
-if (!Array.isArray(trips) || !trips.length) trips = [SEED()];
+if (!Array.isArray(trips) || !trips.length) { const t0 = blankTrip(); t0.name = 'My trip'; trips = [t0]; }
 trips.forEach(fixTrip);
 let trip = trips.find(t => t.id === LS.get('tp_cur', '')) || trips[0];
 const saveTrips = () => { LS.set('tp_trips', trips); LS.set('tp_cur', trip.id); };
@@ -886,7 +873,7 @@ const ensureStayWx = async () => {
 };
 function renderPlan() {
   const S = sorted(trip);
-  if (!trip.home || !S.length) { $('planBody').innerHTML = `<div class="card empty"><h2>Set up this trip</h2><p>Add where you're starting from and where you're staying. You can add as many stays as you like.</p><a class="book" href="#trip">Set up trip</a></div>`; return; }
+  if (!trip.home || !S.length) { $('planBody').innerHTML = `<div class="card empty"><h2>${trips.length === 1 && !trip.stays.length ? 'Plan your first trip' : 'Set up this trip'}</h2><p>Add where you're starting from and where you're staying. You can add as many stays as you like. Got a trip link from someone? Just open it and the trip is added here.</p><a class="book" href="#trip">Set up trip</a></div>`; return; }
   const [a, b] = range(trip), DL = drives(trip), today = todayS(), rc = cache.r || {};
   let h = '<h2>Plan</h2>';
   h += S.map((s, i) => `<div class="card stay"><h3>${S.length > 1 ? `Stay ${i + 1}: ` : ''}${esc(stayLabel(s))}</h3><p>${esc(s.place.addr || s.place.name)}</p><p>${fmtD(s.inD)}, from ${fmtHM(s.inT)} → ${fmtD(s.outD)}, by ${fmtHM(s.outT)} · ${Math.round((dU(s.outD) - dU(s.inD)) / 864e5)} nights</p>${s.notes ? `<p>${esc(s.notes)}</p>` : ''}<div class="links"><a href="${gmAt(s.place.lat, s.place.lon)}" target="_blank" rel="noopener">Map</a>${safeUrl(s.link) ? `<a href="${esc(safeUrl(s.link))}" target="_blank" rel="noopener">Booking / host</a>` : ''}<a href="#places" data-act="placesnear" data-id="${s.id}">Places nearby</a></div></div>`).join('');
